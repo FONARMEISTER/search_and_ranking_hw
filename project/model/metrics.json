@@ -1,0 +1,96 @@
+{
+  "fingerprint": "6d63cd049d51b75d670028f0fc636aa0604006404f75e5559e103da8acfa39b4",
+  "documents": 513482,
+  "labelled_pairs": 460030,
+  "test_pairs": 63546,
+  "test_queries": 2000,
+  "feature_seconds": 988.21,
+  "threads": 4,
+  "encoder_revision": "e8ed3b0c8bbf4fb6984c3de043bf7d2f4e5969ae",
+  "seed": 2026,
+  "cache_hit": false,
+  "selected": "hybrid",
+  "tune": {
+    "bm25f": 0.5983218384191901,
+    "lexical": 0.6010200480876053,
+    "passage": 0.606912600667888,
+    "hybrid": 0.6086736838455898
+  },
+  "holdout": {
+    "bm25f": {
+      "ndcg": 0.5948289600412995,
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "wins_ties_losses": [
+        0,
+        2181,
+        0
+      ]
+    },
+    "lexical": {
+      "ndcg": 0.6033030550218581,
+      "delta": 0.008474094980558691,
+      "ci95": [
+        0.003675925116864122,
+        0.013175179278729639
+      ],
+      "wins_ties_losses": [
+        1116,
+        109,
+        956
+      ]
+    },
+    "passage": {
+      "ndcg": 0.6077362290185829,
+      "delta": 0.0129072689772834,
+      "ci95": [
+        0.007901393061768618,
+        0.017846043268363868
+      ],
+      "wins_ties_losses": [
+        1127,
+        95,
+        959
+      ]
+    },
+    "hybrid": {
+      "ndcg": 0.6119033580789841,
+      "delta": 0.01707439803768466,
+      "ci95": [
+        0.011950008686533693,
+        0.022262486552091145
+      ],
+      "wins_ties_losses": [
+        1151,
+        94,
+        936
+      ]
+    }
+  },
+  "bm25f_params": {
+    "k1": 2.0,
+    "title_weight": 8
+  },
+  "split_queries": [
+    10181,
+    2181,
+    2181
+  ],
+  "split_pairs": [
+    322486,
+    68732,
+    68812
+  ],
+  "elapsed_seconds": 1143.64,
+  "peak_rss_mib": 1494.7,
+  "checkpoint": {
+    "variant": "hybrid",
+    "bm_column": 3,
+    "fingerprint": "6d63cd049d51b75d670028f0fc636aa0604006404f75e5559e103da8acfa39b4",
+    "pair_order": "b310b904b523b78e617b66a4a453e35d2366b5a147561c801d0d8e9dbaa9df71",
+    "weight_sha256": "80e4c07ee9a2299d4156f4a538c4b9065f65abc0986e85e0638a124ebf3d7311"
+  }
+}
