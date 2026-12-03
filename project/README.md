@@ -1,5 +1,9 @@
 # VK MARCO · финальный проект
 
+Актуальное решение с дообученным MiniLM и CatBoost получило **0,6348 nDCG@10** на локальном контроле. [Код и воспроизведение](neural/README.md) · [Файл для Kaggle](neural/submission.csv) · [Отчёт](neural/REPORT.md) · [Презентация](neural/MiniLM.pptx)
+
+## Предыдущая версия с CatBoost
+
 Илья Саранцев, Kaggle **ilyasarantsev**. Решение переранжирует страницы для каждого запроса. Для отправки подготовлен [submission.csv](submission.csv). Контрольный результат **0,6119 nDCG@10**, локальный BM25F **0,5948**. Это оценка на 2 181 отложенных запросах. Результат Kaggle пока неизвестен.
 
 [Отчёт и сравнение вариантов](REPORT.md) · [Слайды](VK-MARCO.pptx) · [Устройство кода](CODE_EXPLANATION.md) · [Задание курса](ASSIGNMENT.md) · [Шаблон плана проекта](plan_template.md)
