@@ -169,7 +169,7 @@ def main():
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--baseline-cache", type=Path, required=True)
     parser.add_argument(
-        "--baseline-dir", type=Path, default=Path(__file__).resolve().parents[1] / "model"
+        "--baseline-dir", type=Path, default=Path(baseline.__file__).with_name("model")
     )
     parser.add_argument(
         "--output-dir", type=Path, required=True, help="Directory for metrics and the fitted head"

@@ -15,7 +15,7 @@ from torch import nn
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import solution as baseline
+from baseline import solution as baseline
 from features import ENCODER, candidate_docs
 
 MODEL = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"

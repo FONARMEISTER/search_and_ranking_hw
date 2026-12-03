@@ -14,6 +14,8 @@ from time import perf_counter
 import numpy as np
 from catboost import CatBoostRanker, Pool
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import features
 from features import BASE, BM_PARAMS, ENCODER, NAMES, PASSAGE, REVISION, extract, hw2, hw2_path
 
 SEED = 2026
@@ -46,7 +48,7 @@ def load(data):
 
 def fingerprint(data, encoder):
     h = hashlib.sha256()
-    for path in [*(data / f for f in FILES), Path(__file__).with_name("features.py"), hw2_path]:
+    for path in [*(data / f for f in FILES), Path(features.__file__), hw2_path]:
         with path.open("rb") as f:
             h.update(hashlib.file_digest(f, "sha256").digest())
     h.update(REVISION.encode())

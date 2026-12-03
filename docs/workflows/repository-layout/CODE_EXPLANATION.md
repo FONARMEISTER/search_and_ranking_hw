@@ -1,0 +1,7 @@
+# Repository navigation and runtime paths
+
+The root README links directly to the current submission and slide deck. The project index groups the two comparable experiments and links to the course materials. The current pipeline stays in `project/neural/`. The prior pipeline and checkpoint now live together in `project/baseline/`. Each experiment keeps its own report, publication files, figures, model and engineering notes (`docs/`). The course assignment and plan share `project/course/`. The downloaded archive is stored locally in the ignored `data/archives/`.
+
+Run the training, replay and analysis commands in the corresponding experiment README. The CatBoost CLI puts the project directory on its import path to load the shared `features.py`. Its fingerprint reads that imported module's file, preserving the original feature-code hash. The neural preprocessing code imports the baseline module explicitly. Its default CatBoost checkpoint directory is the `model/` directory beside that module. The neural requirements include the baseline requirements. These path changes allow both pipelines to consume the published weights and existing caches.
+
+Each experiment uses the query splits, feature extraction, weights and competition objects from its own published run. The slides and reports describe the original runs. Paths in the original speaker notes can be followed at the snapshot linked from the project index. See the [verification record](REVIEW.md) for the performed checks.

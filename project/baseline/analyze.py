@@ -1,6 +1,7 @@
 """Reproduce the held-out query example, length breakdown and uncertainty plot."""
 import argparse
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -8,8 +9,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from features import ENCODER, candidate_docs, hw2
-from solution import VARIANTS, fingerprint, fit, load, pair_order_key, per_query, split_queries, write_json
+from baseline.solution import VARIANTS, fingerprint, fit, load, pair_order_key, per_query, split_queries, write_json
 
 EXAMPLE = "25860"  # A held-out recipe query containing a spelling variation.
 

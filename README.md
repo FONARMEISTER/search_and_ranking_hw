@@ -1,5 +1,7 @@
 # Информационный поиск и ранжирование
 
+**[Финальный проект · VK MARCO](project/README.md)**. [Файл для Kaggle](project/neural/submission.csv) · [Презентация](project/neural/MiniLM.pptx) · [Результаты эксперимента](project/neural/REPORT.md).
+
 Решения домашних заданий Саранцева Ильи (Kaggle: `ilyasarantsev`):
 
 - [ДЗ 1: булев поиск — код, запуск и результаты](homeworks/hw1-boolean-retrieval/README.md#реализация-в-этом-репозитории).
@@ -18,6 +20,7 @@
 
 | Папка | Что внутри |
 |---|---|
+| [`project/`](project/) | итоговое решение MiniLM + CatBoost, базовая модель и условия конкурса |
 | `homeworks/` | шаблоны и описания домашних заданий |
 | `seminars/` | ноутбуки и данные семинаров (появляются после занятия) |
 

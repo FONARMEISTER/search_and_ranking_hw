@@ -2,7 +2,7 @@
 
 ## Entry point and data contract
 
-Run `project/solution.py` from the course checkout with the extracted competition directory. It reads the two query files, four-column training judgments, a TSV corpus and the test objects. When a sample submission is present, it checks that the sample contains exactly the same object IDs. The project reuses the HW2 readers, Russian Snowball tokenizer and tie-aware metric from `homeworks/hw2-text-ranking/solution.py`. Keep that file in its repository location.
+Run `project/baseline/solution.py` from the course checkout with the extracted competition directory. It reads the two query files, four-column training judgments, a TSV corpus and the test objects. When a sample submission is present, it checks that the sample contains exactly the same object IDs. The project reuses the HW2 readers, Russian Snowball tokenizer and tie-aware metric from `homeworks/hw2-text-ranking/solution.py`. Keep that file in its repository location.
 
 `load` orders labelled pairs by query and document ID so CatBoost groups are contiguous. The test rows follow in their original order. Training uses the grades 0–3. The models see no IDs, input row positions, domain identities or external relevance labels.
 
@@ -32,7 +32,7 @@ The evaluation measures reranking within the supplied candidates. It cannot meas
 
 ## Analysis artifacts
 
-`analyze.py` opens the matching feature cache and trains the selected variant again on the original fit subset. It checks both mean holdout values against `model/metrics.json` before using its predictions. This avoids evaluating all-data checkpoint weights on training examples. It groups complete holdout queries by token count, examines a preselected spelling variation (QueryId 25860), and writes grade, title, first-ranked document and nDCG to `model/analysis.json`. Its plot shows paired holdout differences and bootstrap intervals rather than absolute leaderboard scores. The measured report and the slides refer to these two JSON files. The sources and prompts for the generated illustrations are listed in [figures/README.md](figures/README.md).
+`analyze.py` opens the matching feature cache and trains the selected variant again on the original fit subset. It checks both mean holdout values against `model/metrics.json` before using its predictions. This avoids evaluating all-data checkpoint weights on training examples. It groups complete holdout queries by token count, examines a preselected spelling variation (QueryId 25860), and writes grade, title, first-ranked document and nDCG to `model/analysis.json`. Its plot shows paired holdout differences and bootstrap intervals rather than absolute leaderboard scores. The measured report and the slides refer to these two JSON files. The sources and prompts for the generated illustrations are listed in [figures/README.md](../figures/README.md).
 
 ## Checkpoint and cache integrity
 
