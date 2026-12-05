@@ -1,0 +1,11 @@
+{
+  "command": "solution.py data/project --device mps --strict-replay (all four models, warm cache)",
+  "hardware": "Apple M4 Pro",
+  "system_memory_bytes": 51539607552,
+  "measurement": "macOS /usr/bin/time -lp",
+  "wall_seconds": 41.32,
+  "max_rss_bytes": 2367176704,
+  "peak_memory_footprint_bytes": 2897480752,
+  "cold_l4_wall_seconds": 635.58,
+  "cold_l4_max_rss_bytes": 4232069120
+}

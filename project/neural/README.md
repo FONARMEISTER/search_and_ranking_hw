@@ -1,52 +1,24 @@
-# Дообучение MiniLM для ранжирования VK MARCO
+# Отдельный эксперимент с многоязычной MiniLM-L12
 
-Илья Саранцев, Kaggle **ilyasarantsev**. Тест состоит из 63 546 пар запроса и страницы. Для каждой пары кросс-энкодер совместно читает запрос, заголовок и выбранный фрагмент страницы. Код, веса и отчёт прежнего решения находятся в [каталоге CatBoost](../baseline/). Его исходная версия сохранена в [отдельном коммите](https://github.com/FONARMEISTER/search_and_ranking_hw/commit/93661d080801ba646d70c89747ce5b9df5b7b9cc).
+Для каждой пары «запрос — страница» кросс-энкодер читает запрос, заголовок и выбранный фрагмент страницы. Порядок выдачи задаёт только выход MiniLM. На полном разбиении 80/20 лучшей стала эпоха 10 с **0,63444 nDCG@10** на 2 909 валидационных запросах. Модель обучалась на остальных 11 634 размеченных запросах. В тесте Kaggle 2 000 отдельных запросов.
 
-## Данные и веса
+[Файл MiniLM для Kaggle](submission.csv) · [Общая презентация](MiniLM.pptx) · [Сравнение трёх нейросетей с CatBoost](../comparison/README.md) · [История эпох и веса](model/independent-80-20/minilm.json)
 
-Скачайте архив с [Kaggle](https://www.kaggle.com/competitions/search-project-vk-ir-hse-fall-2026/data) и распакуйте в `data/project` в корне репозитория. Нужны все файлы конкурса, включая корпус страниц. Веса открытого кросс-энкодера [опубликованы под Apache 2.0](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/tree/1427fd652930e4ba29e8149678df786c240d8825). Эта ревизия обучена авторами на многоязычном MS MARCO. Для нашего дообучения используются только оценки финального конкурса VK MARCO. Исходные веса и токенизатор автоматически загружаются с Hugging Face и могут быть заранее сохранены в локальном кэше. Параметр `--source /path/to/snapshot` позволяет использовать полную локальную копию этой ревизии.
+## Отдельный запуск MiniLM
 
-## Запуск в полном репозитории
-
-Команды ниже выполняются из корня репозитория в окружении Python 3.12. Пример использует Apple GPU (`mps`). Доступны также `cuda` и `cpu`. Для вычисления признаков предыдущего CatBoost потребуется также закреплённый в [его инструкции](../baseline/README.md) RuBERT-tiny2, если кэш признаков ещё не подготовлен.
+Из корня полного репозитория распакуйте конкурсные файлы в `data/project` и установите зависимости в окружение Python 3.12. Опубликованные параметры последнего блока и головы находятся в `project/neural/model/independent-80-20`. Базовый многоязычный MiniLM загружается с Hugging Face из закреплённой ревизии. Ключ `--source` принимает локальную копию этой ревизии. [Данные](https://www.kaggle.com/competitions/search-project-vk-ir-hse-fall-2026/data) · [Базовый MiniLM](https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1/tree/1427fd652930e4ba29e8149678df786c240d8825)
 
 ```bash
-python3.12 -m venv .venvs/project
-source .venvs/project/bin/activate
 python -m pip install -r project/neural/requirements.txt
-python project/neural/solution.py data/project --train \
-  --cache data/neural-cache --baseline-cache data/project-cache --device mps \
-  --output-dir data/neural-retrain --submission_file data/neural-retrain/submission.csv
+python project/neural/solution.py data/project --replay --device mps \
+  --submission_file data/minilm-replay.csv
 ```
 
-На Apple M4 Pro подготовка текстов заняла 4,9 мин, вычисление векторов MiniLM — 9,1 мин, запуск с готовыми кэшами — 1,7 мин. Кэш MiniLM занимает около 575 МиБ на диске. При первом запуске добавится расчёт признаков CatBoost, если его кэш пуст. Повторное получение CSV из готовых весов и кэшей заняло 11,94 с с пиком RSS процесса 1,40 ГиБ. Пик памяти полного обучения не измерялся.
-
-Команда обучает модель десять полных эпох, оценивает каждую на валидации и сохраняет лучшие веса. Перебор веса двух моделей использует ту же валидацию. Отложенная контрольная часть служит для сравнения уже выбранных моделей. Для повторного расчёта тестовых баллов из опубликованных весов выполните:
+Доступны также `cpu` и `cuda`. В исходной среде Apple M4 Pro ключ `--strict-replay` проверяет побайтовое совпадение CSV. Чтобы обучить только MiniLM заново, выполните:
 
 ```bash
-python project/neural/solution.py data/project --replay \
-  --cache data/neural-cache --baseline-cache data/project-cache --device mps \
-  --output-dir project/neural/model --submission_file data/neural-replay.csv
+python project/neural/solution.py data/project --train --device mps \
+  --output-dir data/minilm-fit --submission_file data/minilm-fit/submission.csv
 ```
 
-Проверенный сабмишн находится в [submission.csv](submission.csv). [Отчёт](REPORT.md) содержит результаты по эпохам и сравнение с предыдущим решением. [Слайды](MiniLM.pptx) содержат заметки докладчика. [Техническое описание](docs/CODE_EXPLANATION.md) объясняет границу замороженной части и параметры обучения. Значения в младших разрядах могут различаться между вычислительными устройствами.
-
-### Короткая команда для проверяющего
-
-В активированном окружении из каталога `project/neural` можно запустить решение в формате ДЗ2. Укажите путь к выходному CSV и папке данных:
-
-```bash
-./solution.py --submission_file=../../data/neural-replay.csv ../../data/project
-```
-
-Команда загружает опубликованную модель, выбирает доступное устройство и использует кэши в `data/`. После первого запуска признаки CatBoost сохраняются для следующих вызовов. При наличии полной локальной копии базового MiniLM в `data/mmarco-base` программа сверяет её с закреплёнными хешами. Добавьте `--strict-replay` для побайтовой проверки CSV в исходной вычислительной среде. Программа проверит хеш перед записью результата по указанному пути.
-
-[Спецификация и критерии приёмки](docs/SPEC.md) · [Результаты ревью](docs/REVIEW.md).
-
-Для отдельной проверки вклада дообучения выполните:
-
-```bash
-python project/neural/compare.py data/project --cache data/neural-cache --device mps --run project/neural/model
-```
-
-Команда сравнивает исходную и сохранённую нейросеть на контрольных запросах, проверяет совпадение метрики выбранной эпохи и записывает `tuning_effect.json`.
+[Сравнительный эксперимент](../comparison/README.md) · [Предыдущий эксперимент с ансамблем, включая отчёт и артефакты](https://github.com/FONARMEISTER/search_and_ranking_hw/tree/700f069/project/neural). Локальные `REPORT.md`, `compare.py`, прежние веса в корне `model/` и прежние графики в этом каталоге относятся к архивному эксперименту.

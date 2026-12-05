@@ -1,0 +1,107 @@
+{
+  "split": "query-80-20-v1",
+  "seed": 2026,
+  "corpus": "6d63cd049d51b75d670028f0fc636aa0604006404f75e5559e103da8acfa39b4",
+  "pair_order": "b310b904b523b78e617b66a4a453e35d2366b5a147561c801d0d8e9dbaa9df71",
+  "minilm_revision": "1427fd652930e4ba29e8149678df786c240d8825",
+  "feature_schema": "mmarco-passage-prefix4-window48-stride24-96tok-post-attention-cls-v1",
+  "queries": {
+    "train": 11634,
+    "validation": 2909,
+    "test": 2000
+  },
+  "pairs": {
+    "train": 367657,
+    "validation": 92373,
+    "test": 63546
+  },
+  "train_query_sha256": "aee11f0033db32be82f1bb36ceb9df6d242c686fde89ec695ba9aaf92311d9e1",
+  "validation_query_sha256": "0e91b5ca94b04e398c943b8546c7c70e055fe28aa9cd4d629b3642887d9a112d",
+  "device": "mps",
+  "zero_shot_validation": 0.6321885018146,
+  "epochs": [
+    {
+      "epoch": 1,
+      "validation": 0.6285782397483425,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.8399238521257217
+    },
+    {
+      "epoch": 2,
+      "validation": 0.6316097651978145,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.404814116217456
+    },
+    {
+      "epoch": 3,
+      "validation": 0.6279845297610138,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.403212349255388
+    },
+    {
+      "epoch": 4,
+      "validation": 0.6321624039596963,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4021106718413217
+    },
+    {
+      "epoch": 5,
+      "validation": 0.6328252774517826,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.401463658821548
+    },
+    {
+      "epoch": 6,
+      "validation": 0.6338032919903988,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4008056153049373
+    },
+    {
+      "epoch": 7,
+      "validation": 0.6342212668993387,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4004005063168266
+    },
+    {
+      "epoch": 8,
+      "validation": 0.6332391396095315,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.400057429604992
+    },
+    {
+      "epoch": 9,
+      "validation": 0.6335147870739386,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.399683570665081
+    },
+    {
+      "epoch": 10,
+      "validation": 0.6344358244594991,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.399621458096215
+    }
+  ],
+  "best_epoch": 10,
+  "minilm_sha256": "e6cdd6dafdc760d06e05cc4269430b92c1bced0071a0830b55284c2ded78b27a",
+  "validation_ndcg10": 0.6344358244594991,
+  "minilm_csv_sha256": "525ce992951a31aff3aac3c96665ff72d08d6534eb1eaf1daa8eb23e720b6302",
+  "prediction_runtime": {
+    "device": "mps",
+    "hardware": "Apple M4 Pro",
+    "system": "macOS-15.7.9-arm64-arm-64bit",
+    "torch": "2.6.0",
+    "transformers": "4.52.4",
+    "cuda": null,
+    "batch_size": 128
+  }
+}

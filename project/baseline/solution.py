@@ -16,6 +16,7 @@ from catboost import CatBoostRanker, Pool
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import features
+from experiment import checked_weight, digest_ids, split_ids
 from features import BASE, BM_PARAMS, ENCODER, NAMES, PASSAGE, REVISION, extract, hw2, hw2_path
 
 SEED = 2026
@@ -180,6 +181,7 @@ def main():
     parser.add_argument("--model-dir", type=Path, help="Replay a trained model on the identical dataset")
     parser.add_argument("--encoder", default=ENCODER)
     parser.add_argument("--threads", type=int, default=4)
+    parser.add_argument("--legacy-experiment", action="store_true", help="Reproduce the archived ablations and all-label refit")
     args = parser.parse_args()
     start = perf_counter()
     queries, pairs, objects, qids, y = load(args.data)
@@ -190,18 +192,41 @@ def main():
         cached, len(pairs), lambda: extract(args.data, queries, pairs, args.encoder, args.threads)
     )
     if args.model_dir:
-        info = json.loads((args.model_dir / "model.json").read_text())
-        if info["fingerprint"] != key or info["pair_order"] != row_key:
-            raise ValueError("Data, encoder or feature implementation differs from training")
-        selected, bm = info["variant"], info["bm_column"]
-        model = read_weights(args.model_dir, info)
+        joint_manifest = args.model_dir / "catboost.json"
+        if not joint_manifest.exists():
+            joint_manifest = args.model_dir / "first_stage.json"
+        if joint_manifest.exists():
+            info = json.loads(joint_manifest.read_text())
+            fit_ids, valid_ids = split_ids(qids)
+            expected = dict(corpus=key, pair_order=row_key, train_query_sha256=digest_ids(fit_ids),
+                            validation_query_sha256=digest_ids(valid_ids))
+            if any(info[k] != value for k, value in expected.items()):
+                raise ValueError("CatBoost checkpoint does not match these queries or competition files")
+            selected, bm = "hybrid", 0
+            digest = info.get("weights_sha256") or info["catboost_sha256"]
+            model = CatBoostRanker().load_model(checked_weight(args.model_dir, digest, ".cbm"))
+        else:
+            info = json.loads((args.model_dir / "model.json").read_text())
+            if info["fingerprint"] != key or info["pair_order"] != row_key:
+                raise ValueError("Data, encoder or feature implementation differs from training")
+            selected, bm = info["variant"], info["bm_column"]
+            model = read_weights(args.model_dir, info)
     else:
         report = {"fingerprint": key, "documents": n, "labelled_pairs": len(y),
                   "test_pairs": len(objects), "test_queries": len({q for _, q, _ in objects}),
                   "feature_seconds": round(perf_counter()-start, 2), "threads": args.threads,
                   "encoder_revision": REVISION, "seed": SEED, "cache_hit": cache_hit}
         print("Fitting and evaluating rankers", flush=True)
-        selected, bm, model = experiment(X[:len(y)], y, qids, args.threads, report)
+        if args.legacy_experiment:
+            selected, bm, model = experiment(X[:len(y)], y, qids, args.threads, report)
+        else:
+            fit_ids, valid_ids = split_ids(qids)
+            fit_mask = np.isin(qids, list(fit_ids))
+            selected, bm = "hybrid", 0
+            model = fit(X[:len(y)][fit_mask],y[fit_mask],qids[fit_mask],len(NAMES),args.threads)
+            pred = model.predict(X[:len(y)][~fit_mask], thread_count=args.threads)
+            report.update(train_queries=len(fit_ids), validation_queries=len(valid_ids),
+                          validation_ndcg10=float(per_query(y[~fit_mask],pred,qids[~fit_mask]).mean()))
         args.output_dir.mkdir(parents=True, exist_ok=True)
         info = {"variant": selected, "bm_column": bm, "fingerprint": key, "pair_order": row_key}
         if model is not None:

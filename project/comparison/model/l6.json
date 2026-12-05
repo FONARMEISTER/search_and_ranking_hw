@@ -1,0 +1,96 @@
+{
+  "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
+  "schema": "l6-post-attention-cls-96-token-segments-v1",
+  "corpus": "6d63cd049d51b75d670028f0fc636aa0604006404f75e5559e103da8acfa39b4",
+  "pair_order": "b310b904b523b78e617b66a4a453e35d2366b5a147561c801d0d8e9dbaa9df71",
+  "train_query_sha256": "aee11f0033db32be82f1bb36ceb9df6d242c686fde89ec695ba9aaf92311d9e1",
+  "validation_query_sha256": "0e91b5ca94b04e398c943b8546c7c70e055fe28aa9cd4d629b3642887d9a112d",
+  "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+  "runtime": {
+    "device": "mps",
+    "hardware": "Apple M4 Pro",
+    "system": "macOS-15.7.9-arm64-arm-64bit",
+    "torch": "2.6.0",
+    "transformers": "4.52.4",
+    "cuda": null,
+    "batch_size": 128
+  },
+  "weights_sha256": "e3e85b14b54c74ec0e494d0b7d8fc9dd34a0f062600715dfdfc67f5621558305",
+  "zero_shot_validation": 0.580243139073784,
+  "epochs": [
+    {
+      "epoch": 1,
+      "validation": 0.5761666792311275,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.5937989595441735
+    },
+    {
+      "epoch": 2,
+      "validation": 0.5855220166487576,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.411800950381361
+    },
+    {
+      "epoch": 3,
+      "validation": 0.5855940144701822,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.409227010944321
+    },
+    {
+      "epoch": 4,
+      "validation": 0.5834374065393991,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.408156687725199
+    },
+    {
+      "epoch": 5,
+      "validation": 0.586792719688433,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4075396136358798
+    },
+    {
+      "epoch": 6,
+      "validation": 0.5862165281712917,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4071744375669897
+    },
+    {
+      "epoch": 7,
+      "validation": 0.5851448653537736,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4066622211327764
+    },
+    {
+      "epoch": 8,
+      "validation": 0.5829506812097562,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.406420532198364
+    },
+    {
+      "epoch": 9,
+      "validation": 0.5871363179231219,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4064032041639196
+    },
+    {
+      "epoch": 10,
+      "validation": 0.5858956040671884,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.406079158886245
+    }
+  ],
+  "best_epoch": 9,
+  "trainable_parameters": 1330561,
+  "validation_ndcg10": 0.5871363179231219,
+  "submission_sha256": "fcc576d9508d36a59632960932b3fe555dab1d99f636c358142acb51f6783a33"
+}

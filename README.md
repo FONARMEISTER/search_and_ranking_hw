@@ -1,6 +1,6 @@
 # Информационный поиск и ранжирование
 
-**[Финальный проект · VK MARCO](project/README.md)**. [Файл для Kaggle](project/neural/submission.csv) · [Презентация](project/neural/MiniLM.pptx) · [Результаты эксперимента](project/neural/REPORT.md).
+**[Финальный проект · VK MARCO](project/README.md)**. [Файл для Kaggle](project/comparison/submission.csv) · [Презентация](project/neural/MiniLM.pptx) · [Результаты эксперимента](project/comparison/README.md).
 
 Решения домашних заданий Саранцева Ильи (Kaggle: `ilyasarantsev`):
 
@@ -20,7 +20,7 @@
 
 | Папка | Что внутри |
 |---|---|
-| [`project/`](project/) | итоговое решение MiniLM + CatBoost, базовая модель и условия конкурса |
+| [`project/`](project/) | Бейзлайн CatBoost и сравнение MiniLM-L4, MiniLM-L6 и Tencent Yuanbao на общем разбиении 80/20, результаты и условия конкурса |
 | `homeworks/` | шаблоны и описания домашних заданий |
 | `seminars/` | ноутбуки и данные семинаров (появляются после занятия) |
 

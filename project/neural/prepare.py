@@ -72,7 +72,7 @@ def atomic_npy(path, array):
     os.replace(f.name, path)
 
 
-def encode_inputs(data, pairs, queries, source, path):
+def encode_inputs(data, pairs, queries, source, path, *, type_path=None):
     tok = AutoTokenizer.from_pretrained(source, **model_args(source))
     by_doc = defaultdict(list)
     for i, (q, d) in enumerate(pairs):
@@ -83,6 +83,7 @@ def encode_inputs(data, pairs, queries, source, path):
     }
     texts = {q: " ".join(t.split()[:20])[:180] for q, t in queries.items()}
     ids = np.full((len(pairs), MAX_LENGTH), tok.pad_token_id, dtype=np.int32)
+    segments = np.zeros_like(ids, dtype=np.uint8) if type_path is not None else None
     rows, qs, ds = [], [], []
 
     def flush():
@@ -93,8 +94,11 @@ def encode_inputs(data, pairs, queries, source, path):
             truncation="longest_first",
             max_length=MAX_LENGTH,
             return_attention_mask=False,
+            return_token_type_ids=segments is not None,
         )
         ids[rows] = encoded["input_ids"]
+        if segments is not None:
+            segments[rows] = encoded["token_type_ids"]
         rows.clear()
         qs.clear()
         ds.clear()
@@ -110,6 +114,8 @@ def encode_inputs(data, pairs, queries, source, path):
         flush()
     if by_doc:
         raise ValueError(f"{len(by_doc)} candidate documents missing")
+    if segments is not None:
+        atomic_npy(type_path, segments)
     atomic_npy(path, ids)
 
 

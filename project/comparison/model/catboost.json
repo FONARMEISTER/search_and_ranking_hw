@@ -1,0 +1,10 @@
+{
+  "seed": 2026,
+  "corpus": "6d63cd049d51b75d670028f0fc636aa0604006404f75e5559e103da8acfa39b4",
+  "pair_order": "b310b904b523b78e617b66a4a453e35d2366b5a147561c801d0d8e9dbaa9df71",
+  "train_query_sha256": "aee11f0033db32be82f1bb36ceb9df6d242c686fde89ec695ba9aaf92311d9e1",
+  "validation_query_sha256": "0e91b5ca94b04e398c943b8546c7c70e055fe28aa9cd4d629b3642887d9a112d",
+  "weights_sha256": "ac8576b187d63149090adaec30df5ca1b41db6324ac07ba53bb4455d2a33aa62",
+  "validation_ndcg10": 0.606437408409923,
+  "submission_sha256": "040038f2fc107b27179d57cecc9a795bae7881a22691cc845e1fec0a4c18d0ef"
+}
