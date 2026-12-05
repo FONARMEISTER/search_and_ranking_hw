@@ -1,0 +1,10 @@
+{
+  "model": "Alibaba-NLP/gte-multilingual-reranker-base",
+  "runtime": "Apple M4 Pro / MPS",
+  "mode": "submit",
+  "cache": "test input IDs and frozen vectors already computed",
+  "elapsed_seconds": 11.35,
+  "max_process_rss_bytes": 861192192,
+  "objects": 63546,
+  "submission_sha256": "e5af6b1613059c72b666862c6fccc0bc6c11458c138c05097b5ed794ef29eac4"
+}

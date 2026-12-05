@@ -16,6 +16,7 @@ def read(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results", type=Path, default=HERE / "results")
+    parser.add_argument("--models", nargs="+", default=["mmarco6", "ru-modern"])
     args = parser.parse_args()
     published = read(PROJECT / "comparison/metrics.json")
     reference = published["models"]["minilm"]
@@ -53,7 +54,7 @@ def main():
             speed["cpu_threads"],
         )
     ]
-    for name in ("mmarco6", "ru-modern"):
+    for name in args.models:
         report = read(args.results / name / "metrics.json")
         latency = read(args.results / name / "benchmark.json")
         for field in (

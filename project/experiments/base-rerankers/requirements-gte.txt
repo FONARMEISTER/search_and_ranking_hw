@@ -1,0 +1,6 @@
+catboost==1.2.8
+numpy==1.26.4
+snowballstemmer==3.0.1
+torch==2.6.0
+transformers==5.23.0
+matplotlib==3.10.8

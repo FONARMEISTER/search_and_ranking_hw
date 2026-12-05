@@ -1,4 +1,4 @@
-"""Fit, replay or time two compact ranking checkpoints on the labelled VK MARCO lists."""
+"""Fit, replay or time pretrained ranking checkpoints on the labelled VK MARCO lists."""
 
 import argparse
 import copy
@@ -11,7 +11,11 @@ import numpy as np
 import torch
 from huggingface_hub import snapshot_download
 from safetensors.torch import load_file, save_file
-from transformers import AutoModelForSequenceClassification, PreTrainedTokenizerFast
+from transformers import (
+    AutoModelForSequenceClassification,
+    AutoTokenizer,
+    PreTrainedTokenizerFast,
+)
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
@@ -19,7 +23,7 @@ sys.path[:0] = [str(PROJECT / "comparison"), str(PROJECT / "neural"), str(PROJEC
 from comparison.solution import measures
 from comparison.benchmark import timed
 from experiment import SEED, checked_weight, digest_ids, save_weights, split_ids
-from neural.solution import groups, scores, train
+from neural.solution import groups, scores, train, write_csv
 from prepare import (
     CACHE_SCHEMA,
     MAX_LENGTH,
@@ -30,6 +34,32 @@ from prepare import (
     encode_inputs,
 )
 from runtime import runtime_info
+
+
+BASE_MODELS = ("bge-base", "gte-base")
+
+
+def experiment_dir(name):
+    return HERE.parent / "base-rerankers" if name in BASE_MODELS else HERE
+
+
+class GteTail(torch.nn.Module):
+    """Native post-attention FFN, pooler and single-logit classifier."""
+
+    def __init__(self, full):
+        super().__init__()
+        last = full.gte.layers[-1]
+        self.mlp = last.mlp
+        self.dropout = last.post_mlp_dropout
+        self.norm = last.post_mlp_layernorm
+        self.pooler = full.gte.pooler
+        self.head_dropout = full.dropout
+        self.classifier = full.classifier
+
+    def forward(self, cls):
+        cls = self.norm(cls + self.dropout(self.mlp(cls)))
+        pooled = self.pooler(cls.unsqueeze(1))
+        return self.classifier(self.head_dropout(pooled)).flatten()
 
 
 class ModernTail(torch.nn.Module):
@@ -50,7 +80,9 @@ class ModernTail(torch.nn.Module):
 
 
 def read_base(name, work):
-    manifest = json.loads((HERE / "sources" / f"{name}.json").read_text())
+    manifest = json.loads(
+        (experiment_dir(name) / "sources" / f"{name}.json").read_text()
+    )
     local = work / name / "base"
     if not local.is_dir():
         local = Path(
@@ -74,7 +106,7 @@ def load_network(name, local, device):
         local_files_only=True,
         trust_remote_code=False,
         weights_only=True,
-        use_safetensors=(name == "ru-modern"),
+        use_safetensors=(name != "mmarco6"),
         attn_implementation="sdpa",
         output_loading_info=True,
         **kwargs,
@@ -82,10 +114,14 @@ def load_network(name, local, device):
     # Older XLM-R releases stored a deterministic position-id buffer.
     extras = set(loading["unexpected_keys"]) - {"roberta.embeddings.position_ids"}
     if extras or any(
-        loading[k] for k in ("missing_keys", "mismatched_keys", "error_msgs")
+        loading.get(k)
+        for k in ("missing_keys", "mismatched_keys", "error_msgs", "conversion_errors")
     ):
         raise ValueError(f"Incomplete pretrained model: {loading}")
-    if name == "ru-modern":
+    if name == "gte-base":
+        tail = GteTail(network)
+        boundary = network.gte.layers[-1].mlp
+    elif name == "ru-modern":
         if network.config.classifier_pooling != "cls":
             raise ValueError("This split requires CLS pooling")
         tail = ModernTail(network)
@@ -93,10 +129,12 @@ def load_network(name, local, device):
     else:
         tail = Tail(network)
         boundary = network.roberta.encoder.layer[-1].intermediate
-    head = copy.deepcopy(tail).to(device)
+    head = copy.deepcopy(tail).to(device=device, dtype=torch.float32)
     network.eval().to(device)
     if device != "cpu":
         network.half()
+    else:
+        network.float()
     return network, head, tail, boundary
 
 
@@ -195,29 +233,32 @@ def benchmark(network, boundary, head, ids, vectors, qids, validation, device):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
-    parser.add_argument("--model", choices=["mmarco6", "ru-modern"], required=True)
     parser.add_argument(
-        "--mode", choices=["train", "replay", "benchmark"], required=True
+        "--model", choices=["mmarco6", "ru-modern", *BASE_MODELS], required=True
     )
-    parser.add_argument("--output", type=Path, default=HERE / "results")
     parser.add_argument(
-        "--work", type=Path, default=PROJECT.parent / "data/compact-rerankers"
+        "--mode", choices=["train", "replay", "benchmark", "submit"], required=True
     )
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--work", type=Path)
     parser.add_argument("--device", choices=["cpu", "cuda", "mps"], default="cpu")
     parser.add_argument("--batch-size", type=int, default=128)
     args = parser.parse_args()
     if args.batch_size < 1:
         parser.error("--batch-size must be positive")
     name = args.model
+    experiment = experiment_dir(name)
+    args.output = args.output or experiment / "results"
+    args.work = args.work or PROJECT.parent / "data" / experiment.name
     torch.set_num_threads(4)
     torch.manual_seed(SEED)
     if args.device == "mps":
         torch.mps.manual_seed(SEED)
     source, local = read_base(name, args.work)
-    queries, all_pairs, _, qids, y = baseline.load(args.data)
+    queries, all_pairs, objects, qids, y = baseline.load(args.data)
     corpus = baseline.fingerprint(args.data, baseline.ENCODER)
     order = baseline.pair_order_key(all_pairs)
-    pairs = all_pairs[: len(y)]
+    pairs = all_pairs[len(y) :] if args.mode == "submit" else all_pairs[: len(y)]
     training, validation = split_ids(qids)
     fit = np.isin(qids, list(training))
     valid = ~fit
@@ -241,17 +282,20 @@ def main():
         json.dumps(dict(**identity, runtime=runtime), sort_keys=True).encode()
     ).hexdigest()
     directory = args.work / name / stamp
+    if args.mode == "submit":
+        directory = directory / "competition-test"
     directory.mkdir(parents=True, exist_ok=True)
     ids_path = directory / "tokens.npy"
     if not ids_path.exists():
-        tokenizer = PreTrainedTokenizerFast.from_pretrained(
-            local, local_files_only=True
+        tokenizer_class = (
+            AutoTokenizer if name == "gte-base" else PreTrainedTokenizerFast
         )
+        tokenizer = tokenizer_class.from_pretrained(local, local_files_only=True)
         encode_inputs(
             args.data, pairs, queries, str(local), ids_path, tokenizer=tokenizer
         )
     ids = np.load(ids_path, mmap_mode="r")
-    if ids.shape != (len(y), MAX_LENGTH):
+    if ids.shape != (len(pairs), MAX_LENGTH):
         raise ValueError("Invalid cached tokens")
     network, head, tail, boundary = load_network(name, local, args.device)
     vectors = frozen_cls(
@@ -286,6 +330,21 @@ def main():
         head.load_state_dict(
             load_file(checked_weight(output, report["weights_sha256"], ".safetensors"))
         )
+    if args.mode == "submit":
+        pred = scores(head, vectors, np.arange(len(objects)), args.device)
+        digest = write_csv(output / "submission.csv", objects, pred)
+        baseline.write_json(
+            output / "submission.json",
+            dict(
+                model=source["model"],
+                revision=source["revision"],
+                weights_sha256=report["weights_sha256"],
+                sha256=digest,
+                objects=len(objects),
+                queries=len({q for q, _ in pairs}),
+            ),
+        )
+        return
     if args.mode == "benchmark":
         timing = benchmark(
             network, boundary, head, ids, vectors, qids, validation, args.device

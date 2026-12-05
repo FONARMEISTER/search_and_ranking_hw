@@ -1,0 +1,13 @@
+# Verification
+
+The independent technical reviewers large_arch and large_protocol inspected the spec, code, environment requirements and English explanation. The initial prototype used Horizon. Both reviewers flagged that its mean pooling differed from the historical CLS cache label. The user then requested a different model. The Horizon process was stopped, its implementation was removed, and its results are excluded.
+
+The same reviewers separately reviewed the revised GTE and BGE code. They checked the gated MLP, post-MLP residual and normalization, CLS pooler and scalar classifier against the native Transformers 5.23.0 implementation, together with the split, epoch selection and timing protocol. Both current candidates actually use post-attention CLS. The reviewers reported no further implementation findings.
+
+The pinned GTE weights and tokenizer were checked before the run. On four Russian query/passage pairs, MPS FP16 full-model logits matched CPU FP32 within 0.00059. The split pretrained tail exactly reproduced the full GPU model logits on those four pairs.
+
+Both reviewers independently checked the completed scores, fit and timing receipts, split and parameter/weight digests. Both reproduced the paired bootstrap confidence interval from 2,909 query-level observations and checked the held-out export code. They reported no remaining technical issues. The four GPU run modes for fit, replay, timing and GTE test export use independent model scores.
+
+The separate fresh-context reader large_reader reviewed the Russian report, comparison and project READMEs, English explanation, manifests, requirements, data sources and measurement evidence. They requested an executable path from checkpoints to paired observations and guidance on time/memory for the competition export. The README now includes paired.py invocations for the original environments and a measured warm-cache export (11.35 s, 861,192,192 bytes process peak RSS). The reader rechecked and accepted both changes. Both technical reviewers rechecked the exporter and per-query code. The protocol reviewer additionally requested validating an alternate --data against the recorded corpus and candidate ordering before using cached vectors; both checks were added to paired.py.
+
+Final checks: the strengthened three-command paired replay completed and reproduced both published paired artifacts byte-for-byte. The protocol reviewer confirmed closure. The independent warm test export reproduced SHA-256 e5af6b1613059c72b666862c6fccc0bc6c11458c138c05097b5ed794ef29eac4. All 63,546 unique IDs matched the official object list in order, and all scores were finite. No Kaggle score is available for this candidate in this experiment.

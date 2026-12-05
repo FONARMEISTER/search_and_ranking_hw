@@ -1,0 +1,109 @@
+{
+  "model": "Alibaba-NLP/gte-multilingual-reranker-base",
+  "revision": "9ba3cad4568fc0c9299265c963d1eb11df23840d",
+  "corpus": "6d63cd049d51b75d670028f0fc636aa0604006404f75e5559e103da8acfa39b4",
+  "pair_order": "b310b904b523b78e617b66a4a453e35d2366b5a147561c801d0d8e9dbaa9df71",
+  "train_query_sha256": "aee11f0033db32be82f1bb36ceb9df6d242c686fde89ec695ba9aaf92311d9e1",
+  "validation_query_sha256": "0e91b5ca94b04e398c943b8546c7c70e055fe28aa9cd4d629b3642887d9a112d",
+  "schema": "mmarco-passage-prefix4-window48-stride24-96tok-post-attention-cls-v1",
+  "runtime": {
+    "device": "mps",
+    "hardware": "Apple M4 Pro",
+    "system": "macOS-15.7.9-arm64-arm-64bit",
+    "torch": "2.6.0",
+    "transformers": "5.23.0",
+    "cuda": null,
+    "batch_size": 128
+  },
+  "total_parameters": 305959681,
+  "trainable_parameters": 7671553,
+  "epochs": [
+    {
+      "epoch": 1,
+      "validation": 0.6289842107898013,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4073546918495548
+    },
+    {
+      "epoch": 2,
+      "validation": 0.6327162456234792,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3988463829857634
+    },
+    {
+      "epoch": 3,
+      "validation": 0.6344232102514827,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3978499646897533
+    },
+    {
+      "epoch": 4,
+      "validation": 0.6355423847299798,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3970236315111615
+    },
+    {
+      "epoch": 5,
+      "validation": 0.6364683137094582,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.396343260711465
+    },
+    {
+      "epoch": 6,
+      "validation": 0.6370674781669826,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.395866623772406
+    },
+    {
+      "epoch": 7,
+      "validation": 0.6362400285907834,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.39550926190626
+    },
+    {
+      "epoch": 8,
+      "validation": 0.636304711338871,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3953080679801846
+    },
+    {
+      "epoch": 9,
+      "validation": 0.6360115433773088,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3949157940843415
+    },
+    {
+      "epoch": 10,
+      "validation": 0.6371939002458733,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3946395635154007
+    }
+  ],
+  "best_epoch": 10,
+  "weights_sha256": "c3258912c56cad8d29e2668f054686e17b0f06b9653001af19d847cee59d138e",
+  "zero_shot_ndcg10": 0.6267263787018924,
+  "queries": {
+    "train": 11634,
+    "validation": 2909
+  },
+  "pairs": {
+    "train": 367657,
+    "validation": 92373
+  },
+  "validation": {
+    "ndcg10": 0.6371939002458733,
+    "mrr10": 0.7127348349675608,
+    "precision10": 0.5048126503953249
+  },
+  "validation_scores_sha256": "5019983ba9f13b70181d5b3b55259f7e315f56302af10530d72123a45ca8629d"
+}

@@ -7,3 +7,5 @@
 [Сравнение качества и скорости, инструкции по запуску](comparison/README.md) · [Файл для Kaggle](comparison/submission.csv) · [Условия проекта](course/ASSIGNMENT.md)
 
 [Эксперимент с двумя компактными ранжировщиками и обоснование выбора моделей](experiments/compact-rerankers/README.md)
+
+В следующем эксперименте Alibaba GTE получила 0,6372 nDCG@10. Разница с MiniLM-L12 на валидации составила +0,0028. Для проверки на Kaggle подготовлен отдельный файл GTE. [Сравнение с BGE и MiniLM-L12](experiments/base-rerankers/README.md) · [Конкурсный файл GTE](experiments/base-rerankers/results/gte-base/submission.csv)

@@ -1,0 +1,8 @@
+{
+  "model": "Alibaba-NLP/gte-multilingual-reranker-base",
+  "revision": "9ba3cad4568fc0c9299265c963d1eb11df23840d",
+  "weights_sha256": "c3258912c56cad8d29e2668f054686e17b0f06b9653001af19d847cee59d138e",
+  "sha256": "e5af6b1613059c72b666862c6fccc0bc6c11458c138c05097b5ed794ef29eac4",
+  "objects": 63546,
+  "queries": 2000
+}
