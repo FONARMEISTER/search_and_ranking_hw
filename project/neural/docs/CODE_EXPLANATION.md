@@ -25,3 +25,9 @@ For replay, `--replay` verifies the data and checkpoint digests, loads the saved
 The run metadata binds the selected head to the preprocessing schema, parent CatBoost weight hash and CSV SHA-256. A single baseline manifest supplies both the checksum and the weights for a run. Replaying a checkpoint with another schema or another parent ranker raises an error. When verifying the delivered CSV, compare its checksum with the one recorded in the metrics.
 
 The separate compare.py command holds the text inputs, candidate set and query split fixed, evaluates the original and selected heads on the same control queries, and records the standalone fine-tuning effect with a paired bootstrap interval. These diagnostics do not influence checkpoint or blend selection.
+
+## CLI and cached replay
+
+With only the competition data path and `--submission_file`, the entry point loads the shipped checkpoint. It selects CUDA, MPS or CPU according to availability. Cache directories default to the repository's ignored `data/` directory. A verified mirror in `data/mmarco-base` takes precedence over the pinned Hugging Face model unless the caller supplies `--source`. Use `--train` for a new ten-epoch run. Existing training commands with an explicit output directory and no mode flag still train. Passing `--replay` explicitly allows loading a checkpoint from any output directory.
+
+Both rankers call `baseline.feature_matrix` to validate the full matrix dimensions and finite values and to cache the matrix together with the document count. A new cache is written to a temporary file before publication. In `--strict-replay` mode `write_csv` checks the digest of the candidate CSV against the selected run before replacing the output. This option is intended for byte-level comparison in the original environment. Different devices can produce slightly different scores.

@@ -14,7 +14,7 @@
 python3.12 -m venv .venvs/project
 source .venvs/project/bin/activate
 python -m pip install -r project/neural/requirements.txt
-python project/neural/solution.py data/project \
+python project/neural/solution.py data/project --train \
   --cache data/neural-cache --baseline-cache data/project-cache --device mps \
   --output-dir data/neural-retrain --submission_file data/neural-retrain/submission.csv
 ```
@@ -30,6 +30,18 @@ python project/neural/solution.py data/project --replay \
 ```
 
 Проверенный сабмишн находится в [submission.csv](submission.csv). [Отчёт](REPORT.md) содержит результаты по эпохам и сравнение с предыдущим решением. [Слайды](MiniLM.pptx) содержат заметки докладчика. [Техническое описание](docs/CODE_EXPLANATION.md) объясняет границу замороженной части и параметры обучения. Значения в младших разрядах могут различаться между вычислительными устройствами.
+
+### Короткая команда для проверяющего
+
+В активированном окружении из каталога `project/neural` можно запустить решение в формате ДЗ2. Укажите путь к выходному CSV и папке данных:
+
+```bash
+./solution.py --submission_file=../../data/neural-replay.csv ../../data/project
+```
+
+Команда загружает опубликованную модель, выбирает доступное устройство и использует кэши в `data/`. После первого запуска признаки CatBoost сохраняются для следующих вызовов. При наличии полной локальной копии базового MiniLM в `data/mmarco-base` программа сверяет её с закреплёнными хешами. Добавьте `--strict-replay` для побайтовой проверки CSV в исходной вычислительной среде. Программа проверит хеш перед записью результата по указанному пути.
+
+[Спецификация и критерии приёмки](docs/SPEC.md) · [Результаты ревью](docs/REVIEW.md).
 
 Для отдельной проверки вклада дообучения выполните:
 

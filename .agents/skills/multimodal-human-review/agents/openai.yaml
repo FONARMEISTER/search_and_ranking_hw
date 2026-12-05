@@ -1,0 +1,6 @@
+interface:
+  display_name: "Multimodal reader review"
+  short_description: "Fresh-context review of human-facing deliverables"
+  default_prompt: "Use $multimodal-human-review to check whether a colleague can understand the completed project deliverables."
+policy:
+  allow_implicit_invocation: true

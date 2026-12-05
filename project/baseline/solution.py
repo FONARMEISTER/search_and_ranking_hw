@@ -147,6 +147,30 @@ def experiment(X, y, groups, threads, report):
     return selected, bm, model
 
 
+def feature_matrix(cached, expected_rows, build):
+    """Read or atomically publish the same feature cache for either ranker."""
+    hit = cached is not None and cached.is_file()
+    if hit:
+        with np.load(cached, allow_pickle=False) as stored:
+            X, n = stored["X"], int(stored["documents"])
+    else:
+        print(f"Extracting {expected_rows:,} pairs", flush=True)
+        X, n = build()
+    if X.shape != (expected_rows, len(NAMES)) or not np.isfinite(X).all():
+        raise ValueError("Invalid feature matrix")
+    if cached is not None and not hit:
+        cached.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=cached.parent, delete=False) as tmp:
+            temporary_path = Path(tmp.name)
+        try:
+            with temporary_path.open("wb") as stream:
+                np.savez(stream, X=X, documents=n)
+            os.replace(temporary_path, cached)
+        finally:
+            temporary_path.unlink(missing_ok=True)
+    return X, n, hit
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
@@ -162,20 +186,9 @@ def main():
     key = fingerprint(args.data, args.encoder)
     row_key = pair_order_key(pairs)
     cached = args.cache_dir / f"{key}-{row_key}.npz" if args.cache_dir else None
-    cache_hit = bool(cached and cached.exists())
-    if cache_hit:
-        with np.load(cached, allow_pickle=False) as stored:
-            X, n = stored["X"], int(stored["documents"])
-    else:
-        print(f"Extracting {len(pairs):,} pairs", flush=True)
-        X, n = extract(args.data, queries, pairs, args.encoder, args.threads)
-        if cached:
-            cached.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.NamedTemporaryFile(dir=cached.parent, suffix=".npz", delete=False) as tmp:
-                np.savez(tmp, X=X, documents=n)
-            os.replace(tmp.name, cached)
-    if X.shape != (len(pairs), len(NAMES)) or not np.isfinite(X).all():
-        raise ValueError("Invalid feature matrix")
+    X, n, cache_hit = feature_matrix(
+        cached, len(pairs), lambda: extract(args.data, queries, pairs, args.encoder, args.threads)
+    )
     if args.model_dir:
         info = json.loads((args.model_dir / "model.json").read_text())
         if info["fingerprint"] != key or info["pair_order"] != row_key:
