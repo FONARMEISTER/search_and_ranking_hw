@@ -2,7 +2,7 @@
 
 CatBoostRanker с YetiRank объединяет 23 признака запроса и страницы. Среди них BM25F, совпадения в заголовке и фрагментах текста, а также косинусное сходство эмбеддингов запроса и заголовка RuBERT-tiny2. Обучение использует 11 634 запроса. На остальных 2 909 размеченных запросах CatBoost получил **0,60644 nDCG@10**.
 
-[Файл CatBoost для Kaggle](submission.csv) · [Сравнение трёх нейросетей с CatBoost](../comparison/README.md) · [Общая презентация](../neural/MiniLM.pptx)
+[Файл CatBoost для Kaggle](submission.csv) · [Сравнение с MiniLM-L12](../comparison/README.md)
 
 ## Данные и запуск
 

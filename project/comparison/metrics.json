@@ -20,283 +20,112 @@
       "validation_ndcg10": 0.606437408409923,
       "submission_sha256": "040038f2fc107b27179d57cecc9a795bae7881a22691cc845e1fec0a4c18d0ef"
     },
-    "l4": {
-      "revision": "777b2f369bc1c2f850df8bd367ed1654bda4497b",
-      "schema": "l4-post-attention-cls-96-token-segments-v1",
+    "minilm": {
+      "split": "query-80-20-v1",
+      "seed": 2026,
       "corpus": "6d63cd049d51b75d670028f0fc636aa0604006404f75e5559e103da8acfa39b4",
       "pair_order": "b310b904b523b78e617b66a4a453e35d2366b5a147561c801d0d8e9dbaa9df71",
+      "minilm_revision": "1427fd652930e4ba29e8149678df786c240d8825",
+      "feature_schema": "mmarco-passage-prefix4-window48-stride24-96tok-post-attention-cls-v1",
+      "queries": {
+        "train": 11634,
+        "validation": 2909,
+        "test": 2000
+      },
+      "pairs": {
+        "train": 367657,
+        "validation": 92373,
+        "test": 63546
+      },
       "train_query_sha256": "aee11f0033db32be82f1bb36ceb9df6d242c686fde89ec695ba9aaf92311d9e1",
       "validation_query_sha256": "0e91b5ca94b04e398c943b8546c7c70e055fe28aa9cd4d629b3642887d9a112d",
-      "model": "cross-encoder/ms-marco-MiniLM-L4-v2",
-      "runtime": {
-        "device": "mps",
-        "hardware": "Apple M4 Pro",
-        "system": "macOS-15.7.9-arm64-arm-64bit",
-        "torch": "2.6.0",
-        "transformers": "4.52.4",
-        "cuda": null,
-        "batch_size": 128
-      },
-      "weights_sha256": "9376cd03bbb452040c384009e9b7aebc778e04a6f1b8c351eb75ba7dcd8b30c9",
-      "zero_shot_validation": 0.5777005313245482,
+      "device": "mps",
+      "zero_shot_validation": 0.6321885018146,
       "epochs": [
         {
           "epoch": 1,
-          "validation": 0.5814965217514564,
+          "validation": 0.6285782397483425,
           "pairs": 367657,
           "queries": 11634,
-          "loss": 3.556539301530426
+          "loss": 3.8399238521257217
         },
         {
           "epoch": 2,
-          "validation": 0.5852012073311459,
+          "validation": 0.6316097651978145,
           "pairs": 367657,
           "queries": 11634,
-          "loss": 3.4118534334135853
+          "loss": 3.404814116217456
         },
         {
           "epoch": 3,
-          "validation": 0.5859333657115644,
+          "validation": 0.6279845297610138,
           "pairs": 367657,
           "queries": 11634,
-          "loss": 3.408855218503695
+          "loss": 3.403212349255388
         },
         {
           "epoch": 4,
-          "validation": 0.5846194294686392,
+          "validation": 0.6321624039596963,
           "pairs": 367657,
           "queries": 11634,
-          "loss": 3.4077003987482657
+          "loss": 3.4021106718413217
         },
         {
           "epoch": 5,
-          "validation": 0.5870224249025027,
+          "validation": 0.6328252774517826,
           "pairs": 367657,
           "queries": 11634,
-          "loss": 3.407056934300292
+          "loss": 3.401463658821548
         },
         {
           "epoch": 6,
-          "validation": 0.5871220786710137,
+          "validation": 0.6338032919903988,
           "pairs": 367657,
           "queries": 11634,
-          "loss": 3.4067022452470015
+          "loss": 3.4008056153049373
         },
         {
           "epoch": 7,
-          "validation": 0.587388116925712,
+          "validation": 0.6342212668993387,
           "pairs": 367657,
           "queries": 11634,
-          "loss": 3.4063036226623757
+          "loss": 3.4004005063168266
         },
         {
           "epoch": 8,
-          "validation": 0.585520661588878,
+          "validation": 0.6332391396095315,
           "pairs": 367657,
           "queries": 11634,
-          "loss": 3.4059739912091116
+          "loss": 3.400057429604992
         },
         {
           "epoch": 9,
-          "validation": 0.5881804799232054,
+          "validation": 0.6335147870739386,
           "pairs": 367657,
           "queries": 11634,
-          "loss": 3.4059688996178434
+          "loss": 3.399683570665081
         },
         {
           "epoch": 10,
-          "validation": 0.5873715920507232,
+          "validation": 0.6344358244594991,
           "pairs": 367657,
           "queries": 11634,
-          "loss": 3.4056846793008995
-        }
-      ],
-      "best_epoch": 9,
-      "trainable_parameters": 1330561,
-      "validation_ndcg10": 0.5881804799232054,
-      "submission_sha256": "831a91fff62a743f52521f975af34bd0541b41a3e76f642b1d8eeb75702aac46"
-    },
-    "l6": {
-      "revision": "233902d25c440f23af6f7d6e94d2946bac0bee0a",
-      "schema": "l6-post-attention-cls-96-token-segments-v1",
-      "corpus": "6d63cd049d51b75d670028f0fc636aa0604006404f75e5559e103da8acfa39b4",
-      "pair_order": "b310b904b523b78e617b66a4a453e35d2366b5a147561c801d0d8e9dbaa9df71",
-      "train_query_sha256": "aee11f0033db32be82f1bb36ceb9df6d242c686fde89ec695ba9aaf92311d9e1",
-      "validation_query_sha256": "0e91b5ca94b04e398c943b8546c7c70e055fe28aa9cd4d629b3642887d9a112d",
-      "model": "cross-encoder/ms-marco-MiniLM-L6-v2",
-      "runtime": {
-        "device": "mps",
-        "hardware": "Apple M4 Pro",
-        "system": "macOS-15.7.9-arm64-arm-64bit",
-        "torch": "2.6.0",
-        "transformers": "4.52.4",
-        "cuda": null,
-        "batch_size": 128
-      },
-      "weights_sha256": "e3e85b14b54c74ec0e494d0b7d8fc9dd34a0f062600715dfdfc67f5621558305",
-      "zero_shot_validation": 0.580243139073784,
-      "epochs": [
-        {
-          "epoch": 1,
-          "validation": 0.5761666792311275,
-          "pairs": 367657,
-          "queries": 11634,
-          "loss": 3.5937989595441735
-        },
-        {
-          "epoch": 2,
-          "validation": 0.5855220166487576,
-          "pairs": 367657,
-          "queries": 11634,
-          "loss": 3.411800950381361
-        },
-        {
-          "epoch": 3,
-          "validation": 0.5855940144701822,
-          "pairs": 367657,
-          "queries": 11634,
-          "loss": 3.409227010944321
-        },
-        {
-          "epoch": 4,
-          "validation": 0.5834374065393991,
-          "pairs": 367657,
-          "queries": 11634,
-          "loss": 3.408156687725199
-        },
-        {
-          "epoch": 5,
-          "validation": 0.586792719688433,
-          "pairs": 367657,
-          "queries": 11634,
-          "loss": 3.4075396136358798
-        },
-        {
-          "epoch": 6,
-          "validation": 0.5862165281712917,
-          "pairs": 367657,
-          "queries": 11634,
-          "loss": 3.4071744375669897
-        },
-        {
-          "epoch": 7,
-          "validation": 0.5851448653537736,
-          "pairs": 367657,
-          "queries": 11634,
-          "loss": 3.4066622211327764
-        },
-        {
-          "epoch": 8,
-          "validation": 0.5829506812097562,
-          "pairs": 367657,
-          "queries": 11634,
-          "loss": 3.406420532198364
-        },
-        {
-          "epoch": 9,
-          "validation": 0.5871363179231219,
-          "pairs": 367657,
-          "queries": 11634,
-          "loss": 3.4064032041639196
-        },
-        {
-          "epoch": 10,
-          "validation": 0.5858956040671884,
-          "pairs": 367657,
-          "queries": 11634,
-          "loss": 3.406079158886245
-        }
-      ],
-      "best_epoch": 9,
-      "trainable_parameters": 1330561,
-      "validation_ndcg10": 0.5871363179231219,
-      "submission_sha256": "fcc576d9508d36a59632960932b3fe555dab1d99f636c358142acb51f6783a33"
-    },
-    "tencent": {
-      "model": "tencent/Tencent-Yuanbao-Reranker-v1.5-0.4B",
-      "revision": "2eea5fed9e74a1a80dd58ddb675b30cf270dfadc",
-      "schema": "v15-colon-five-newlines-160-pairwise-extremes-v1",
-      "corpus": "6d63cd049d51b75d670028f0fc636aa0604006404f75e5559e103da8acfa39b4",
-      "pair_order": "b310b904b523b78e617b66a4a453e35d2366b5a147561c801d0d8e9dbaa9df71",
-      "train_query_sha256": "aee11f0033db32be82f1bb36ceb9df6d242c686fde89ec695ba9aaf92311d9e1",
-      "validation_query_sha256": "0e91b5ca94b04e398c943b8546c7c70e055fe28aa9cd4d629b3642887d9a112d",
-      "rows_sha256": "98f8043c01334a2b2dee4b2583da0f8749d924b84073006dac9628ea2eb1adba",
-      "runtime": {
-        "device": "mps",
-        "hardware": "Apple M4 Pro",
-        "system": "macOS-15.7.9-arm64-arm-64bit",
-        "torch": "2.6.0",
-        "transformers": "4.52.4",
-        "cuda": null,
-        "batch_size": 16
-      },
-      "weights_sha256": "49389839ca9503032b3f76f10b6765cc0cf7e0216687b8e62723f3dc1e01ba15",
-      "zero_shot_validation": 0.6117738050566628,
-      "epochs": [
-        {
-          "epoch": 1,
-          "validation": 0.5908972364315715,
-          "queries": 11634,
-          "pairs": 23268
-        },
-        {
-          "epoch": 2,
-          "validation": 0.6069821773906259,
-          "queries": 11634,
-          "pairs": 23268
-        },
-        {
-          "epoch": 3,
-          "validation": 0.6106158505626105,
-          "queries": 11634,
-          "pairs": 23268
-        },
-        {
-          "epoch": 4,
-          "validation": 0.6108240944325932,
-          "queries": 11634,
-          "pairs": 23268
-        },
-        {
-          "epoch": 5,
-          "validation": 0.6178915916260307,
-          "queries": 11634,
-          "pairs": 23268
-        },
-        {
-          "epoch": 6,
-          "validation": 0.619881488399223,
-          "queries": 11634,
-          "pairs": 23268
-        },
-        {
-          "epoch": 7,
-          "validation": 0.6203040589738885,
-          "queries": 11634,
-          "pairs": 23268
-        },
-        {
-          "epoch": 8,
-          "validation": 0.6218917383474457,
-          "queries": 11634,
-          "pairs": 23268
-        },
-        {
-          "epoch": 9,
-          "validation": 0.6228739143026378,
-          "queries": 11634,
-          "pairs": 23268
-        },
-        {
-          "epoch": 10,
-          "validation": 0.6238072041706128,
-          "queries": 11634,
-          "pairs": 23268
+          "loss": 3.399621458096215
         }
       ],
       "best_epoch": 10,
-      "validation_ndcg10": 0.6238072041706128,
-      "submission_sha256": "117f97346f6ddbb9b2093abf5623a068d135c76e892a301da24fc89386388e3b"
+      "minilm_sha256": "e6cdd6dafdc760d06e05cc4269430b92c1bced0071a0830b55284c2ded78b27a",
+      "validation_ndcg10": 0.6344358244594991,
+      "minilm_csv_sha256": "525ce992951a31aff3aac3c96665ff72d08d6534eb1eaf1daa8eb23e720b6302",
+      "prediction_runtime": {
+        "device": "mps",
+        "hardware": "Apple M4 Pro",
+        "system": "macOS-15.7.9-arm64-arm-64bit",
+        "torch": "2.6.0",
+        "transformers": "4.52.4",
+        "cuda": null,
+        "batch_size": 128
+      }
     }
   },
   "runtime": {
@@ -318,7 +147,7 @@
       "cuda": null,
       "threads": 4
     },
-    "l4": {
+    "minilm": {
       "device": "mps",
       "hardware": "Apple M4 Pro",
       "system": "macOS-15.7.9-arm64-arm-64bit",
@@ -326,24 +155,6 @@
       "transformers": "4.52.4",
       "cuda": null,
       "batch_size": 128
-    },
-    "l6": {
-      "device": "mps",
-      "hardware": "Apple M4 Pro",
-      "system": "macOS-15.7.9-arm64-arm-64bit",
-      "torch": "2.6.0",
-      "transformers": "4.52.4",
-      "cuda": null,
-      "batch_size": 128
-    },
-    "tencent": {
-      "device": "mps",
-      "hardware": "Apple M4 Pro",
-      "system": "macOS-15.7.9-arm64-arm-64bit",
-      "torch": "2.6.0",
-      "transformers": "4.52.4",
-      "cuda": null,
-      "batch_size": 16
     }
   },
   "binary_relevance_min_grade": 2,
@@ -353,28 +164,16 @@
       "mrr10": 0.6707900222080353,
       "precision10": 0.47724303884496394
     },
-    "l4": {
-      "ndcg10": 0.5881804799232054,
-      "mrr10": 0.6393382332880442,
-      "precision10": 0.45716741148160883
-    },
-    "l6": {
-      "ndcg10": 0.5871363179231219,
-      "mrr10": 0.6332561235792586,
-      "precision10": 0.4567205225163286
-    },
-    "tencent": {
-      "ndcg10": 0.6238072041706128,
-      "mrr10": 0.6885085694642243,
-      "precision10": 0.4933997937435545
+    "minilm": {
+      "ndcg10": 0.6344358244594991,
+      "mrr10": 0.6985768032433554,
+      "precision10": 0.4986937091784118
     }
   },
-  "selected": "tencent",
+  "selected": "minilm",
   "submissions_sha256": {
     "catboost": "040038f2fc107b27179d57cecc9a795bae7881a22691cc845e1fec0a4c18d0ef",
-    "l4": "831a91fff62a743f52521f975af34bd0541b41a3e76f642b1d8eeb75702aac46",
-    "l6": "fcc576d9508d36a59632960932b3fe555dab1d99f636c358142acb51f6783a33",
-    "tencent": "117f97346f6ddbb9b2093abf5623a068d135c76e892a301da24fc89386388e3b"
+    "minilm": "525ce992951a31aff3aac3c96665ff72d08d6534eb1eaf1daa8eb23e720b6302"
   },
-  "submission_sha256": "117f97346f6ddbb9b2093abf5623a068d135c76e892a301da24fc89386388e3b"
+  "submission_sha256": "525ce992951a31aff3aac3c96665ff72d08d6534eb1eaf1daa8eb23e720b6302"
 }

@@ -1,8 +1,8 @@
-# Отдельный эксперимент с многоязычной MiniLM-L12
+# Версия 2. Многоязычная MiniLM-L12
 
 Для каждой пары «запрос — страница» кросс-энкодер читает запрос, заголовок и выбранный фрагмент страницы. Порядок выдачи задаёт только выход MiniLM. На полном разбиении 80/20 лучшей стала эпоха 10 с **0,63444 nDCG@10** на 2 909 валидационных запросах. Модель обучалась на остальных 11 634 размеченных запросах. В тесте Kaggle 2 000 отдельных запросов.
 
-[Файл MiniLM для Kaggle](submission.csv) · [Общая презентация](MiniLM.pptx) · [Сравнение трёх нейросетей с CatBoost](../comparison/README.md) · [История эпох и веса](model/independent-80-20/minilm.json)
+[Файл MiniLM для Kaggle](submission.csv) · [Сравнение с CatBoost](../comparison/README.md) · [История эпох и веса](model/independent-80-20/minilm.json)
 
 ## Отдельный запуск MiniLM
 
@@ -20,5 +20,3 @@ python project/neural/solution.py data/project --replay --device mps \
 python project/neural/solution.py data/project --train --device mps \
   --output-dir data/minilm-fit --submission_file data/minilm-fit/submission.csv
 ```
-
-[Сравнительный эксперимент](../comparison/README.md) · [Предыдущий эксперимент с ансамблем, включая отчёт и артефакты](https://github.com/FONARMEISTER/search_and_ranking_hw/tree/700f069/project/neural). Локальные `REPORT.md`, `compare.py`, прежние веса в корне `model/` и прежние графики в этом каталоге относятся к архивному эксперименту.

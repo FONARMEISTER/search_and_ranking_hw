@@ -1,6 +1,6 @@
 # Оригинальные схемы
 
-Иллюстрации для презентации созданы с помощью ImageGen. График `epochs.png` построен по результатам десяти эпох в `../model/metrics.json`.
+Иллюстрации для презентации созданы с помощью ImageGen. [График по эпохам](../../comparison/validation-epochs.png) построен по валидационным результатам MiniLM-L12.
 
 [cross-encoder.png](cross-encoder.png)
 

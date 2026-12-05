@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare CatBoost with three independently fitted neural rankers."""
+"""Compare CatBoost and the standalone multilingual MiniLM-L12."""
 
 import argparse
 import csv
@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import shutil
+import sys
 import tempfile
 from pathlib import Path
 
@@ -15,11 +16,12 @@ import torch
 from catboost import CatBoostRanker
 
 
-from msmarco import PROJECT, baseline, run_encoder
-from tencent import run_tencent
+PROJECT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT / "neural"))
+from prepare import baseline
 from runtime import runtime_info
 from experiment import SEED, checked_weight, digest_ids, save_weights, split_ids
-from neural.solution import write_csv
+from neural.solution import fitted_directory, run_l12, write_csv
 
 
 def run_catboost(data, directory, submissions, retrain):
@@ -119,11 +121,9 @@ def main():
         type=Path,
         help="Also write the selected competition CSV here",
     )
-    parser.add_argument("--tencent-batch-size", type=int, default=16)
     parser.add_argument(
-        "--tencent-cache", type=Path, default=PROJECT.parent / "data/tencent-cache"
+        "--cache", type=Path, default=PROJECT.parent / "data/neural-cache"
     )
-    parser.add_argument("--cache", type=Path, default=PROJECT.parent / "data/l4-cache")
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--device", choices=["mps", "cuda", "cpu"], default="cpu")
     parser.add_argument("--train", action="store_true")
@@ -132,7 +132,7 @@ def main():
     args = parser.parse_args()
     if args.train and args.strict_replay:
         parser.error("--strict-replay requires saved models")
-    if min(args.batch_size, args.tencent_batch_size) < 1:
+    if args.batch_size < 1:
         parser.error("batch size must be positive")
     out = args.output_dir
     models = args.model_dir or (
@@ -140,15 +140,28 @@ def main():
     )
     if args.submission_file:
         protected = [
-            out / name for name in ("validation.csv", "metrics.json", "benchmark.json")
+            out / name
+            for name in (
+                "validation.csv",
+                "metrics.json",
+                "benchmark.json",
+                "comparison.csv",
+                "resources.json",
+                "validation-epochs.png",
+            )
         ]
         protected += [
-            out / "submissions" / (name + ".csv")
-            for name in ("catboost", "l4", "l6", "tencent")
+            out / "submissions" / (name + ".csv") for name in ("catboost", "minilm")
         ]
-        if args.submission_file.resolve() in [
-            path.resolve() for path in protected
-        ] or args.submission_file.resolve().is_relative_to(models.resolve()):
+        target = args.submission_file.resolve()
+        checkpoint_roots = {
+            models.resolve(),
+            fitted_directory(args.model_dir).resolve(),
+            fitted_directory().resolve(),
+        }
+        if target in {path.resolve() for path in protected} or any(
+            target.is_relative_to(root) for root in checkpoint_roots
+        ):
             parser.error("--submission_file collides with a managed artifact")
     out.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(SEED)
@@ -162,34 +175,22 @@ def main():
         )
         reports = {"catboost": baseline_report}
         metrics = {"catboost": measures(ids, y, docs, cat)}
-        candidates = ["l4", "l6", "tencent"]
-        for name in candidates:
-            opts = argparse.Namespace(**vars(args))
-            opts.variant, opts.source, opts.model_dir, opts.output_dir = (
-                name,
-                None,
-                models,
-                staged,
-            )
-            if name == "tencent":
-                opts.cache, opts.batch_size = (
-                    args.tencent_cache,
-                    args.tencent_batch_size,
-                )
-                report, pred = run_tencent(opts)
-            else:
-                report, pred = run_encoder(opts)
-            for key in (
-                "corpus",
-                "pair_order",
-                "train_query_sha256",
-                "validation_query_sha256",
-            ):
-                if report[key] != baseline_report[key]:
-                    raise ValueError(f"{name} disagrees with baseline on {key}")
-            reports[name] = report
-            metrics[name] = measures(ids, y, docs, pred)
-        winner = max(candidates, key=lambda m: metrics[m]["ndcg10"])
+        options = argparse.Namespace(**vars(args))
+        options.output_dir = models if args.model_dir or args.train else None
+        options.source = None
+        options.submission_file = staged / "submissions/minilm.csv"
+        report, pred = run_l12(options, with_validation=True)
+        for key in (
+            "corpus",
+            "pair_order",
+            "train_query_sha256",
+            "validation_query_sha256",
+        ):
+            if report[key] != baseline_report[key]:
+                raise ValueError(f"MiniLM-L12 disagrees with CatBoost on {key}")
+        reports["minilm"] = report
+        metrics["minilm"] = measures(ids, y, docs, pred)
+        winner = max(metrics, key=lambda name: metrics[name]["ndcg10"])
         hashes = {}
         for name in metrics:
             file = staged / "submissions" / f"{name}.csv"
@@ -220,9 +221,7 @@ def main():
             runtime=runtime_info(args.device, args.batch_size),
             scoring_runtime=dict(
                 catboost=cpu_runtime,
-                l4=runtime_info(args.device, args.batch_size),
-                l6=runtime_info(args.device, args.batch_size),
-                tencent=runtime_info(args.device, args.tencent_batch_size),
+                minilm=runtime_info(args.device, args.batch_size),
             ),
             binary_relevance_min_grade=2,
             validation=metrics,

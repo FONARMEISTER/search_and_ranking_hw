@@ -17,23 +17,16 @@ def main():
     root = parser.parse_args().run_directory
     metrics = json.loads((root / "metrics.json").read_text())
     benchmark = json.loads((root / "benchmark.json").read_text())
-    models = ["catboost", "l4", "l6", "tencent"]
-    labels = dict(
-        catboost="CatBoost",
-        l4="MiniLM-L4",
-        l6="MiniLM-L6",
-        tencent="Tencent Yuanbao 0.4B",
-    )
+    models = ["catboost", "minilm"]
     fig, ax = plt.subplots(figsize=(7.7, 3.8))
-    for k, color in zip(models[1:], ["#297e95", "#925323", "#176343"]):
-        hist = metrics["models"][k]["epochs"]
-        ax.plot(
-            [e["epoch"] for e in hist],
-            [e["validation"] for e in hist],
-            ".-",
-            label=labels[k],
-            color=color,
-        )
+    hist = metrics["models"]["minilm"]["epochs"]
+    ax.plot(
+        [e["epoch"] for e in hist],
+        [e["validation"] for e in hist],
+        ".-",
+        label="MiniLM-L12",
+        color="#297e95",
+    )
     ax.axhline(
         metrics["validation"]["catboost"]["ndcg10"],
         label="CatBoost",

@@ -172,10 +172,28 @@ def main():
             if torch.backends.mps.is_available()
             else "cpu"
         )
+    run_l12(args)
+
+
+def fitted_directory(directory=None):
+    project = Path(__file__).resolve().parents[1]
+    if directory is None or (
+        directory.resolve() == (project / "comparison/model").resolve()
+        and not (directory / "minilm.json").exists()
+    ):
+        return project / "neural/model/independent-80-20"
+    return directory
+
+
+def run_l12(args, *, with_validation=False):
+    project = Path(__file__).resolve().parents[1]
+    local_data = project.parent / "data"
     local_model = local_data / "mmarco-base"
     source = args.source or (str(local_model) if local_model.is_dir() else MODEL)
-    directory = args.output_dir or (
-        local_data / "minilm-80-20" if args.train else project / "neural/model/independent-80-20"
+    directory = (
+        (args.output_dir or local_data / "minilm-80-20")
+        if args.train
+        else fitted_directory(args.output_dir)
     )
     torch.manual_seed(SEED)
     torch.set_num_threads(4)
@@ -225,17 +243,19 @@ def main():
                 checked_weight(directory, report["minilm_sha256"], ".safetensors")
             )
         )
-    raw = scores(head, vectors, np.arange(len(vectors)), args.device)[len(y) :]
+    raw = scores(head, vectors, np.arange(len(vectors)), args.device)
     digest = write_csv(
         args.submission_file,
         objects,
-        raw,
+        raw[len(y) :],
         report["minilm_csv_sha256"] if args.strict_replay else None,
     )
     if args.train:
         report["minilm_csv_sha256"] = digest
         baseline.write_json(manifest, report)
-    print(f"Wrote {len(raw)} scores from MiniLM alone", flush=True)
+    print(f"Wrote {len(objects)} scores from MiniLM-L12", flush=True)
+    if with_validation:
+        return report, raw[: len(y)][~fit]
 
 
 if __name__ == "__main__":
