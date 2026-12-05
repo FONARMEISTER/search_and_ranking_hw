@@ -1,0 +1,249 @@
+{
+  "model": "Alibaba-NLP/gte-multilingual-reranker-base",
+  "revision": "9ba3cad4568fc0c9299265c963d1eb11df23840d",
+  "corpus": "6d63cd049d51b75d670028f0fc636aa0604006404f75e5559e103da8acfa39b4",
+  "pair_order": "b310b904b523b78e617b66a4a453e35d2366b5a147561c801d0d8e9dbaa9df71",
+  "train_query_sha256": "aee11f0033db32be82f1bb36ceb9df6d242c686fde89ec695ba9aaf92311d9e1",
+  "validation_query_sha256": "0e91b5ca94b04e398c943b8546c7c70e055fe28aa9cd4d629b3642887d9a112d",
+  "schema": "mmarco-passage-prefix4-window48-stride24-96tok-post-attention-cls-v1",
+  "runtime": {
+    "device": "mps",
+    "hardware": "Apple M4 Pro",
+    "system": "macOS-15.7.9-arm64-arm-64bit",
+    "torch": "2.6.0",
+    "transformers": "5.23.0",
+    "cuda": null,
+    "batch_size": 128
+  },
+  "total_parameters": 305959681,
+  "trainable_parameters": 7671553,
+  "epochs": [
+    {
+      "epoch": 1,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4073546918495548,
+      "validation": 0.6289842107898013
+    },
+    {
+      "epoch": 2,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3988463829857634,
+      "validation": 0.6327162456234792
+    },
+    {
+      "epoch": 3,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3978499646897533,
+      "validation": 0.6344232102514827
+    },
+    {
+      "epoch": 4,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3970236315111615,
+      "validation": 0.6355423847299798
+    },
+    {
+      "epoch": 5,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.396343260711465,
+      "validation": 0.6364683137094582
+    },
+    {
+      "epoch": 6,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.395866623772406,
+      "validation": 0.6370674781669826
+    },
+    {
+      "epoch": 7,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.39550926190626,
+      "validation": 0.6362400285907834
+    },
+    {
+      "epoch": 8,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3953080679801846,
+      "validation": 0.636304711338871
+    },
+    {
+      "epoch": 9,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3949157940843415,
+      "validation": 0.6360115433773088
+    },
+    {
+      "epoch": 10,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3946395635154007,
+      "validation": 0.6371939002458733
+    },
+    {
+      "epoch": 11,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3944372274589965,
+      "validation": 0.6378717159911182
+    },
+    {
+      "epoch": 12,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3941933900112753,
+      "validation": 0.6378617058378683
+    },
+    {
+      "epoch": 13,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3939776668151835,
+      "validation": 0.6382221258799631
+    },
+    {
+      "epoch": 14,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.393741508806533,
+      "validation": 0.6370279170458432
+    },
+    {
+      "epoch": 15,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.393467104146012,
+      "validation": 0.6323674828416307
+    },
+    {
+      "epoch": 16,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.393336220010564,
+      "validation": 0.6379348634705406
+    },
+    {
+      "epoch": 17,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.393068608947486,
+      "validation": 0.6345928769665776
+    },
+    {
+      "epoch": 18,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3927894612450524,
+      "validation": 0.6362748951474391
+    },
+    {
+      "epoch": 19,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3926339363424725,
+      "validation": 0.6387858599499266
+    },
+    {
+      "epoch": 20,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.392186648373918,
+      "validation": 0.6367925873671411
+    },
+    {
+      "epoch": 21,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.391963378903955,
+      "validation": 0.6364574479562284
+    },
+    {
+      "epoch": 22,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3916130521688057,
+      "validation": 0.6365402473387403
+    },
+    {
+      "epoch": 23,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3910253791438563,
+      "validation": 0.6384265938085365
+    },
+    {
+      "epoch": 24,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3906667480891732,
+      "validation": 0.6370763966869882
+    },
+    {
+      "epoch": 25,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.390096278335705,
+      "validation": 0.6376408587354928
+    },
+    {
+      "epoch": 26,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3895673319423283,
+      "validation": 0.6372718562606614
+    },
+    {
+      "epoch": 27,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3890771346545536,
+      "validation": 0.6352479113719192
+    },
+    {
+      "epoch": 28,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3883537383388567,
+      "validation": 0.6370392104068291
+    },
+    {
+      "epoch": 29,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.3876030061465063,
+      "validation": 0.6345512106881829
+    },
+    {
+      "epoch": 30,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.386668312481963,
+      "validation": 0.633367115251696
+    }
+  ],
+  "best_epoch": 19,
+  "weights_sha256": "aa7a2d51f073e36784afa362865500937b56cef6cffbdd7f789a93ce31992bca",
+  "zero_shot_ndcg10": 0.6267263787018924,
+  "queries": {
+    "train": 11634,
+    "validation": 2909
+  },
+  "pairs": {
+    "train": 367657,
+    "validation": 92373
+  },
+  "validation": {
+    "ndcg10": 0.6387858599499266,
+    "mrr10": 0.7099831120714586,
+    "precision10": 0.5071158473702303
+  },
+  "validation_scores_sha256": "cfd45cf4bb9c3c97b709c07ad1a939c2f13ae1ad5f50576704ba1a5b036f4657"
+}

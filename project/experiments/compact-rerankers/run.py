@@ -23,7 +23,7 @@ sys.path[:0] = [str(PROJECT / "comparison"), str(PROJECT / "neural"), str(PROJEC
 from comparison.solution import measures
 from comparison.benchmark import timed
 from experiment import SEED, checked_weight, digest_ids, save_weights, split_ids
-from neural.solution import fit_epochs, groups, scores, train, write_csv
+from neural.solution import EPOCHS, fit_epochs, groups, scores, train, write_csv
 from prepare import (
     CACHE_SCHEMA,
     MAX_LENGTH,
@@ -242,10 +242,22 @@ def main():
         required=True,
     )
     parser.add_argument("--output", type=Path)
+    parser.add_argument(
+        "--epochs", type=int, help="Validation training epochs (train mode only)"
+    )
+    parser.add_argument(
+        "--selection-report",
+        type=Path,
+        help="Split metrics.json for fit-full (default: output model directory, then published report)",
+    )
     parser.add_argument("--work", type=Path)
     parser.add_argument("--device", choices=["cpu", "cuda", "mps"], default="cpu")
     parser.add_argument("--batch-size", type=int, default=128)
     args = parser.parse_args()
+    if args.epochs is not None and (args.mode != "train" or args.epochs < 1):
+        parser.error("--epochs requires train mode and a positive integer")
+    if args.selection_report is not None and args.mode != "fit-full":
+        parser.error("--selection-report is only used with fit-full")
     if args.batch_size < 1:
         parser.error("--batch-size must be positive")
     name = args.model
@@ -310,7 +322,11 @@ def main():
         output = output / "full-fit"
     output.mkdir(parents=True, exist_ok=True)
     if args.mode == "fit-full":
-        selection_path = experiment / "results" / name / "metrics.json"
+        selection_path = args.selection_report
+        if selection_path is None:
+            selection_path = args.output / name / "metrics.json"
+            if not selection_path.is_file():
+                selection_path = experiment / "results" / name / "metrics.json"
         source_bytes = selection_path.read_bytes()
         selection = json.loads(source_bytes)
         if any(selection[k] != v for k, v in identity.items()):
@@ -365,7 +381,13 @@ def main():
         return
     if args.mode == "train":
         zero, history, weights = train(
-            vectors, head, qids, y, args.device, partitions=(fit, valid)
+            vectors,
+            head,
+            qids,
+            y,
+            args.device,
+            partitions=(fit, valid),
+            epochs=args.epochs or EPOCHS,
         )
         digest = save_weights(
             output, ".safetensors", lambda path: save_file(weights, path)

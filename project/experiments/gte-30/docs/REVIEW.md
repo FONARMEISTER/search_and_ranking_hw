@@ -1,0 +1,9 @@
+# Review of the 30-epoch GTE experiment
+
+The technical reviewers, epochs30_training and epochs30_selection, independently inspected the specification, training loop, CLI and English reproduction guide. Their initial review identified a default path that could select the published ten-epoch report even when a newer split report existed in the output directory. The CLI now prioritizes an explicit report, then the current model output directory, then the published fallback. Both reviewers checked the change and completed receipts with no remaining findings.
+
+Both reviewers independently verified the 30 validation history entries, epoch 19 as the first maximum, the 19-epoch all-labelled history and the hashes connecting the selection report, weights and submission. They checked identifiers and scores against the official objects and sample submission. The first ten epoch records matched the earlier run exactly.
+
+The independent reader epochs30_reader checked both READMEs, the English guide, the course assignment, the metrics, checkpoints and CSV. The reader requested a separate reproduction directory and instructions for exporting directly from the saved final weights. The guide now uses temporary directories and shows the SHA-256 comparison. The reader verified the correction. The delivery contains no new slides, notebook or PDF.
+
+The main agent replayed the winning validation checkpoint, checked corpus and split fingerprints and per-epoch coverage, and verified the CSV schema, finite scores, unique IDs and complete official row order. A second export from the saved full-fit checkpoint in a fresh directory reproduced SHA-256 `3f1e81919bc1c0798d13124f9c1ad83ce1bc4e9a4315776d81834e8206491164`. Reported quality is measured on the validation split. Kaggle evaluates the full-fit predictions separately.

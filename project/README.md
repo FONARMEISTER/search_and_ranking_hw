@@ -1,6 +1,6 @@
 # Ранжирование страниц VK MARCO
 
-**Финальный файл для Kaggle** — [submission.csv от GTE, обученной на всех 14 543 размеченных запросах](experiments/base-rerankers/results/gte-base/full-fit/submission.csv). [Как повторить обучение и экспортировать финальный CSV](experiments/base-rerankers/docs/full-fit/CODE_EXPLANATION.md)
+**Финальный файл для Kaggle** — [submission.csv от GTE после 19 эпох на всех 14 543 размеченных запросах](experiments/gte-30/results/gte-base/full-fit/submission.csv). [Как повторить обучение и экспортировать CSV](experiments/gte-30/docs/CODE_EXPLANATION.md)
 
 Илья Саранцев, Kaggle **ilyasarantsev**. Для каждого поискового запроса упорядочиваем заданные страницы по релевантности. Первая версия использует CatBoost. Во второй версии многоязычная MiniLM-L12 совместно читает запрос и страницу. На общей валидации она получила 0,6344 nDCG@10 против 0,6064 у CatBoost. В исходном сравнении для Kaggle выбрали MiniLM-L12.
 
@@ -10,4 +10,6 @@
 
 [Эксперимент с двумя компактными ранжировщиками и обоснование выбора моделей](experiments/compact-rerankers/README.md)
 
-В следующем эксперименте Alibaba GTE получила 0,6372 nDCG@10. Разница с MiniLM-L12 на валидации составила +0,0028. Для проверки на Kaggle подготовлен отдельный файл GTE. [Сравнение с BGE и MiniLM-L12](experiments/base-rerankers/README.md) · [Сабмишн GTE после обучения на 80%](experiments/base-rerankers/results/gte-base/submission.csv)
+В первом эксперименте с Alibaba GTE лучшей из 10 эпох стала 10-я с nDCG@10 0,63719. [Сравнение с BGE и MiniLM-L12](experiments/base-rerankers/README.md)
+
+При обучении GTE на том же разбиении в течение 30 эпох наибольшая nDCG@10 составила **0,63879 на 19-й эпохе**. Тогда же MRR@10 составила 0,70998, Precision@10 — 0,50712. На 30-й эпохе nDCG@10 снизилась до 0,63337. Для финального CSV заново дообучили GTE с исходных предобученных весов на всех 460 030 размеченных парах в течение 19 эпох. [Метрики по эпохам](experiments/gte-30/results/gte-base/metrics.json) · [Отчёт об обучении на полном наборе](experiments/gte-30/results/gte-base/full-fit/metrics.json)

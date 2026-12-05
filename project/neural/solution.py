@@ -89,7 +89,7 @@ def fit_epochs(vectors, head, qids, y, device, fit, epochs):
         )
 
 
-def train(vectors, head, qids, y, device, *, partitions=None):
+def train(vectors, head, qids, y, device, *, partitions=None, epochs=EPOCHS):
     if partitions is None:
         training_ids, _ = split_ids(qids)
         fit = np.isin(qids, list(training_ids))
@@ -105,11 +105,11 @@ def train(vectors, head, qids, y, device, *, partitions=None):
     head.to(device)
     zero_shot = validate()
     best, history, best_weights = -np.inf, [], None
-    for stats in fit_epochs(vectors, head, qids, y, device, fit, EPOCHS):
+    for stats in fit_epochs(vectors, head, qids, y, device, fit, epochs):
         score = validate()
         history.append(dict(**stats, validation=score))
         print(
-            f"Epoch {stats['epoch']:2d}/{EPOCHS}: validation nDCG@10 {score:.6f}",
+            f"Epoch {stats['epoch']:2d}/{epochs}: validation nDCG@10 {score:.6f}",
             flush=True,
         )
         if score > best:
