@@ -1,0 +1,109 @@
+{
+  "model": "unicamp-dl/mMiniLM-L6-v2-mmarco-v2",
+  "revision": "8ed6820748716827e99e8f39505eaa121169c1a1",
+  "corpus": "6d63cd049d51b75d670028f0fc636aa0604006404f75e5559e103da8acfa39b4",
+  "pair_order": "b310b904b523b78e617b66a4a453e35d2366b5a147561c801d0d8e9dbaa9df71",
+  "train_query_sha256": "aee11f0033db32be82f1bb36ceb9df6d242c686fde89ec695ba9aaf92311d9e1",
+  "validation_query_sha256": "0e91b5ca94b04e398c943b8546c7c70e055fe28aa9cd4d629b3642887d9a112d",
+  "schema": "mmarco-passage-prefix4-window48-stride24-96tok-post-attention-cls-v1",
+  "runtime": {
+    "device": "mps",
+    "hardware": "Apple M4 Pro",
+    "system": "macOS-15.7.9-arm64-arm-64bit",
+    "torch": "2.6.0",
+    "transformers": "4.52.4",
+    "cuda": null,
+    "batch_size": 128
+  },
+  "total_parameters": 106994305,
+  "trainable_parameters": 1330561,
+  "epochs": [
+    {
+      "epoch": 1,
+      "validation": 0.6034353877337703,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.869722391457744
+    },
+    {
+      "epoch": 2,
+      "validation": 0.6161853617932456,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4109887540268695
+    },
+    {
+      "epoch": 3,
+      "validation": 0.6183119101412721,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4076525279289878
+    },
+    {
+      "epoch": 4,
+      "validation": 0.6225425183841217,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.405728132265303
+    },
+    {
+      "epoch": 5,
+      "validation": 0.6249160740866279,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.404717779700568
+    },
+    {
+      "epoch": 6,
+      "validation": 0.6260146379716744,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4038372126276477
+    },
+    {
+      "epoch": 7,
+      "validation": 0.6253992125797618,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4032196812517395
+    },
+    {
+      "epoch": 8,
+      "validation": 0.625729196489533,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.402564402562719
+    },
+    {
+      "epoch": 9,
+      "validation": 0.6255549771232711,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.4022584471768975
+    },
+    {
+      "epoch": 10,
+      "validation": 0.6275212512525692,
+      "pairs": 367657,
+      "queries": 11634,
+      "loss": 3.401946745317212
+    }
+  ],
+  "best_epoch": 10,
+  "weights_sha256": "2f3f9028f5a017f710863e6f50f81427d753e6e61ade3c867b5c865b154f85b8",
+  "zero_shot_ndcg10": 0.6236291870036517,
+  "queries": {
+    "train": 11634,
+    "validation": 2909
+  },
+  "pairs": {
+    "train": 367657,
+    "validation": 92373
+  },
+  "validation": {
+    "ndcg10": 0.6275212512525692,
+    "mrr10": 0.6961568367463864,
+    "precision10": 0.491199724991406
+  },
+  "validation_scores_sha256": "2fba3bfd964d27e7a760b2833f27545673e9c30d98bb65819761f64776b07f77"
+}

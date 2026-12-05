@@ -1,0 +1,13 @@
+{
+  "model": "unicamp-dl/mMiniLM-L6-v2-mmarco-v2",
+  "revision": "8ed6820748716827e99e8f39505eaa121169c1a1",
+  "files": {
+    "README.md": "235f9d1ec91ca5ece094adf374393f0d5768460f1292c024611a941da9e87271",
+    "config.json": "63b22ce780f625569e1ef76ef32de32d605a9964056171d99a711d188be9dd1f",
+    "pytorch_model.bin": "4d8c8ebbe711409bcaa613f496e2029c7e31a487edb80ad5691020ef2b0205cb",
+    "sentencepiece.bpe.model": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865",
+    "special_tokens_map.json": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d",
+    "tokenizer.json": "bb9b918c5b9eddf4c30e8c1e735f3adde8dd3dab7773015295008f289f50ead4",
+    "tokenizer_config.json": "b9cac9252f99dacb3633552786cb6b71c0771d2472c0280514909906fb9b7914"
+  }
+}

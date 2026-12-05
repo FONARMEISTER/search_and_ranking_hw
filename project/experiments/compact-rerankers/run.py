@@ -1,0 +1,323 @@
+"""Fit, replay or time two compact ranking checkpoints on the labelled VK MARCO lists."""
+
+import argparse
+import copy
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+import torch
+from huggingface_hub import snapshot_download
+from safetensors.torch import load_file, save_file
+from transformers import AutoModelForSequenceClassification, PreTrainedTokenizerFast
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parents[1]
+sys.path[:0] = [str(PROJECT / "comparison"), str(PROJECT / "neural"), str(PROJECT)]
+from comparison.solution import measures
+from comparison.benchmark import timed
+from experiment import SEED, checked_weight, digest_ids, save_weights, split_ids
+from neural.solution import groups, scores, train
+from prepare import (
+    CACHE_SCHEMA,
+    MAX_LENGTH,
+    SHARD,
+    Tail,
+    atomic_npy,
+    baseline,
+    encode_inputs,
+)
+from runtime import runtime_info
+
+
+class ModernTail(torch.nn.Module):
+    def __init__(self, full):
+        super().__init__()
+        last = full.model.layers[-1]
+        self.mlp_norm, self.mlp = last.mlp_norm, last.mlp
+        self.norm, self.head, self.drop, self.classifier = (
+            full.model.final_norm,
+            full.head,
+            full.drop,
+            full.classifier,
+        )
+
+    def forward(self, cls):
+        cls = self.norm(cls + self.mlp(self.mlp_norm(cls)))
+        return self.classifier(self.drop(self.head(cls))).flatten()
+
+
+def read_base(name, work):
+    manifest = json.loads((HERE / "sources" / f"{name}.json").read_text())
+    local = work / name / "base"
+    if not local.is_dir():
+        local = Path(
+            snapshot_download(
+                manifest["model"],
+                revision=manifest["revision"],
+                allow_patterns=list(manifest["files"]),
+            )
+        )
+    for file, digest in manifest["files"].items():
+        with (local / file).open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                raise ValueError(f"Incorrect pinned {name} file: {file}")
+    return manifest, local
+
+
+def load_network(name, local, device):
+    kwargs = {"reference_compile": False} if name == "ru-modern" else {}
+    network, loading = AutoModelForSequenceClassification.from_pretrained(
+        local,
+        local_files_only=True,
+        trust_remote_code=False,
+        weights_only=True,
+        use_safetensors=(name == "ru-modern"),
+        attn_implementation="sdpa",
+        output_loading_info=True,
+        **kwargs,
+    )
+    # Older XLM-R releases stored a deterministic position-id buffer.
+    extras = set(loading["unexpected_keys"]) - {"roberta.embeddings.position_ids"}
+    if extras or any(
+        loading[k] for k in ("missing_keys", "mismatched_keys", "error_msgs")
+    ):
+        raise ValueError(f"Incomplete pretrained model: {loading}")
+    if name == "ru-modern":
+        if network.config.classifier_pooling != "cls":
+            raise ValueError("This split requires CLS pooling")
+        tail = ModernTail(network)
+        boundary = network.model.layers[-1].mlp_norm
+    else:
+        tail = Tail(network)
+        boundary = network.roberta.encoder.layer[-1].intermediate
+    head = copy.deepcopy(tail).to(device)
+    network.eval().to(device)
+    if device != "cpu":
+        network.half()
+    return network, head, tail, boundary
+
+
+def backbone(network, ids, device):
+    tokens = torch.as_tensor(ids, device=device, dtype=torch.long)
+    return network(
+        input_ids=tokens, attention_mask=tokens.ne(network.config.pad_token_id)
+    ).logits.flatten()
+
+
+@torch.inference_mode()
+def frozen_cls(network, tail, boundary, ids, directory, device, batch_size):
+    captured = []
+
+    def capture(_, args):
+        if args[0].ndim == 3:
+            captured.append(args[0][:, 0])
+
+    hook = boundary.register_forward_pre_hook(capture)
+    parts = []
+    try:
+        for start in range(0, len(ids), SHARD):
+            chunk = ids[start : start + SHARD]
+            path = directory / f"cls-{start:07d}.npy"
+            if not path.exists():
+                block = []
+                for lo in range(0, len(chunk), batch_size):
+                    logits = backbone(
+                        network, chunk[lo : lo + batch_size].copy(), device
+                    )
+                    cls = captured.pop()
+                    if lo == 0:
+                        torch.testing.assert_close(
+                            tail(cls), logits, rtol=0.01, atol=0.035
+                        )
+                    block.append(cls.half().cpu().numpy())
+                matrix = np.concatenate(block)
+                if not np.isfinite(matrix).all():
+                    raise ValueError("Nonfinite frozen activations")
+                atomic_npy(path, matrix)
+            matrix = np.load(path)
+            if (
+                matrix.shape != (len(chunk), network.config.hidden_size)
+                or not np.isfinite(matrix).all()
+            ):
+                raise ValueError(f"Invalid cached shard {path}")
+            parts.append(matrix)
+    finally:
+        hook.remove()
+    return np.concatenate(parts)
+
+
+class AtDecisionLayer(Exception):
+    """Eager inference can return after final attention and evaluate the fitted CLS tail."""
+
+
+@torch.inference_mode()
+def benchmark(network, boundary, head, ids, vectors, qids, validation, device):
+    sampled = np.random.default_rng(SEED).choice(sorted(validation), 48, replace=False)
+    by_query = {qids[g[0]]: g for g in groups(qids)}
+    sample = [by_query[q] for q in sampled]
+
+    def finish(_, args):
+        raise AtDecisionLayer(args[0][:, 0])
+
+    def score(batch):
+        try:
+            backbone(network, batch, device)
+        except AtDecisionLayer as result:
+            return head(result.args[0].half().float()).cpu().numpy()
+        raise RuntimeError("Missing classifier boundary")
+
+    def reference(rows):
+        return (
+            head(torch.from_numpy(vectors[rows]).to(device, dtype=torch.float32))
+            .cpu()
+            .numpy()
+        )
+
+    head.eval()
+    handle = boundary.register_forward_pre_hook(finish)
+    try:
+        stats = timed(sample, lambda rows: ids[rows], score, reference, 3)
+    finally:
+        handle.remove()
+    return dict(
+        **stats,
+        device=device,
+        queries=48,
+        pairs=sum(map(len, sample)),
+        repeats=3,
+        query_ids=sampled.tolist(),
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("data", type=Path)
+    parser.add_argument("--model", choices=["mmarco6", "ru-modern"], required=True)
+    parser.add_argument(
+        "--mode", choices=["train", "replay", "benchmark"], required=True
+    )
+    parser.add_argument("--output", type=Path, default=HERE / "results")
+    parser.add_argument(
+        "--work", type=Path, default=PROJECT.parent / "data/compact-rerankers"
+    )
+    parser.add_argument("--device", choices=["cpu", "cuda", "mps"], default="cpu")
+    parser.add_argument("--batch-size", type=int, default=128)
+    args = parser.parse_args()
+    if args.batch_size < 1:
+        parser.error("--batch-size must be positive")
+    name = args.model
+    torch.set_num_threads(4)
+    torch.manual_seed(SEED)
+    if args.device == "mps":
+        torch.mps.manual_seed(SEED)
+    source, local = read_base(name, args.work)
+    queries, all_pairs, _, qids, y = baseline.load(args.data)
+    corpus = baseline.fingerprint(args.data, baseline.ENCODER)
+    order = baseline.pair_order_key(all_pairs)
+    pairs = all_pairs[: len(y)]
+    training, validation = split_ids(qids)
+    fit = np.isin(qids, list(training))
+    valid = ~fit
+    identity = dict(
+        model=source["model"],
+        revision=source["revision"],
+        corpus=corpus,
+        pair_order=order,
+        train_query_sha256=digest_ids(training),
+        validation_query_sha256=digest_ids(validation),
+        schema=CACHE_SCHEMA,
+    )
+    incumbent = json.loads(
+        (PROJECT / "neural/model/independent-80-20/minilm.json").read_text()
+    )
+    for k in ("corpus", "pair_order", "train_query_sha256", "validation_query_sha256"):
+        if incumbent[k] != identity[k]:
+            raise ValueError(f"Inputs differ from MiniLM-L12: {k}")
+    runtime = runtime_info(args.device, args.batch_size)
+    stamp = hashlib.sha256(
+        json.dumps(dict(**identity, runtime=runtime), sort_keys=True).encode()
+    ).hexdigest()
+    directory = args.work / name / stamp
+    directory.mkdir(parents=True, exist_ok=True)
+    ids_path = directory / "tokens.npy"
+    if not ids_path.exists():
+        tokenizer = PreTrainedTokenizerFast.from_pretrained(
+            local, local_files_only=True
+        )
+        encode_inputs(
+            args.data, pairs, queries, str(local), ids_path, tokenizer=tokenizer
+        )
+    ids = np.load(ids_path, mmap_mode="r")
+    if ids.shape != (len(y), MAX_LENGTH):
+        raise ValueError("Invalid cached tokens")
+    network, head, tail, boundary = load_network(name, local, args.device)
+    vectors = frozen_cls(
+        network, tail, boundary, ids, directory, args.device, args.batch_size
+    )
+    output = args.output / name
+    output.mkdir(parents=True, exist_ok=True)
+    report_file = output / "metrics.json"
+    if args.mode == "train":
+        zero, history, weights = train(
+            vectors, head, qids, y, args.device, partitions=(fit, valid)
+        )
+        digest = save_weights(
+            output, ".safetensors", lambda path: save_file(weights, path)
+        )
+        report = dict(
+            **identity,
+            runtime=runtime,
+            total_parameters=sum(p.numel() for p in network.parameters()),
+            trainable_parameters=sum(p.numel() for p in head.parameters()),
+            epochs=history,
+            best_epoch=max(history, key=lambda e: e["validation"])["epoch"],
+            weights_sha256=digest,
+            zero_shot_ndcg10=zero,
+            queries=dict(train=len(training), validation=len(validation)),
+            pairs=dict(train=int(fit.sum()), validation=int(valid.sum())),
+        )
+    else:
+        report = json.loads(report_file.read_text())
+        if any(report[k] != v for k, v in identity.items()):
+            raise ValueError("Saved fit belongs to different data/model")
+        head.load_state_dict(
+            load_file(checked_weight(output, report["weights_sha256"], ".safetensors"))
+        )
+    if args.mode == "benchmark":
+        timing = benchmark(
+            network, boundary, head, ids, vectors, qids, validation, args.device
+        )
+        baseline.write_json(
+            output / "benchmark.json",
+            dict(
+                **timing,
+                runtime=runtime,
+                weights_sha256=report["weights_sha256"],
+                model=report["model"],
+                revision=report["revision"],
+                cpu_threads=torch.get_num_threads(),
+            ),
+        )
+        return
+    rows = np.flatnonzero(valid)
+    pred = scores(head, vectors, rows, args.device)
+    measured = measures(qids[valid], y[valid], [pairs[i][1] for i in rows], pred)
+    checksum = hashlib.sha256(pred.astype("<f4").tobytes()).hexdigest()
+    if args.mode == "train":
+        if abs(measured["ndcg10"] - max(e["validation"] for e in history)) > 1e-8:
+            raise ValueError("Wrong validation checkpoint")
+        report.update(validation=measured, validation_scores_sha256=checksum)
+        baseline.write_json(report_file, report)
+    elif report["runtime"] == runtime and (
+        report["validation"] != measured
+        or report["validation_scores_sha256"] != checksum
+    ):
+        raise ValueError("Replay validation scores differ")
+    print(name, args.mode, measured, flush=True)
+
+
+if __name__ == "__main__":
+    main()

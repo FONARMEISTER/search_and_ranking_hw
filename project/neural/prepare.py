@@ -72,8 +72,8 @@ def atomic_npy(path, array):
     os.replace(f.name, path)
 
 
-def encode_inputs(data, pairs, queries, source, path, *, type_path=None):
-    tok = AutoTokenizer.from_pretrained(source, **model_args(source))
+def encode_inputs(data, pairs, queries, source, path, *, type_path=None, tokenizer=None):
+    tok = tokenizer if tokenizer is not None else AutoTokenizer.from_pretrained(source, **model_args(source))
     by_doc = defaultdict(list)
     for i, (q, d) in enumerate(pairs):
         by_doc[d].append((i, q))

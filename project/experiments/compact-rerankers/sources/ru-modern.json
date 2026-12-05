@@ -1,0 +1,11 @@
+{
+  "model": "ARGA100/ru-reranker-modernbert-small",
+  "revision": "8d4ea05d7c793bc812879ca18e7e310ac4cb228f",
+  "files": {
+    "README.md": "ed0e972ce8a249e8b16c16db50da319e134f4b2352a856ca4353f5ad1c1ecae7",
+    "config.json": "d310efda20db318842c5ebe83768368ee91068705abfccc5d7cd0d1e80c10cd0",
+    "model.safetensors": "5e13407da1fdb11fc4b5ca660daea6edbecfa25825665b776eb115cffc402e4b",
+    "tokenizer.json": "aa2ff764ddaa8ca50f1e9f4f5b7c43a0ccf7b9d821d6339788856becf0d81026",
+    "tokenizer_config.json": "067fd421ef318f02c030642f1d13c9357a0e337b05147fb746a0c088bde85cf2"
+  }
+}
