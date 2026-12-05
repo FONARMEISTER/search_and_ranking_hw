@@ -38,26 +38,13 @@ def scores(head, vectors, indices, device):
     return np.concatenate(result)
 
 
-def train(vectors, head, qids, y, device, *, partitions=None):
-    if partitions is None:
-        training_ids, _ = split_ids(qids)
-        fit = np.isin(qids, list(training_ids))
-        val = ~fit
-    else:
-        fit, val = partitions
+def fit_epochs(vectors, head, qids, y, device, fit, epochs):
+    """Update the supplied head in place and yield coverage and loss for each epoch."""
     fit_groups = [g for g in groups(qids) if fit[g[0]]]
-    valid_rows = np.flatnonzero(val)
-
-    def validate():
-        pred = scores(head, vectors, valid_rows, device)
-        return float(baseline.per_query(y[val], pred, qids[val]).mean())
-
     head.to(device)
-    zero_shot = validate()
     rng = np.random.default_rng(SEED)
     optimizer = torch.optim.AdamW(head.parameters(), lr=RATE, weight_decay=0.01)
-    best, history, best_weights = -np.inf, [], None
-    for epoch in range(1, EPOCHS + 1):
+    for epoch in range(1, epochs + 1):
         head.train()
         order = rng.permutation(len(fit_groups))
         seen = 0
@@ -94,17 +81,37 @@ def train(vectors, head, qids, y, device, *, partitions=None):
             accumulated_loss += loss.detach().item() * len(batch)
         if seen != int(fit.sum()):
             raise RuntimeError("Incomplete fit epoch")
-        score = validate()
-        history.append(
-            dict(
-                epoch=epoch,
-                validation=score,
-                pairs=seen,
-                queries=len(fit_groups),
-                loss=accumulated_loss / len(fit_groups),
-            )
+        yield dict(
+            epoch=epoch,
+            pairs=seen,
+            queries=len(fit_groups),
+            loss=accumulated_loss / len(fit_groups),
         )
-        print(f"Epoch {epoch:2d}/{EPOCHS}: validation nDCG@10 {score:.6f}", flush=True)
+
+
+def train(vectors, head, qids, y, device, *, partitions=None):
+    if partitions is None:
+        training_ids, _ = split_ids(qids)
+        fit = np.isin(qids, list(training_ids))
+        val = ~fit
+    else:
+        fit, val = partitions
+    valid_rows = np.flatnonzero(val)
+
+    def validate():
+        pred = scores(head, vectors, valid_rows, device)
+        return float(baseline.per_query(y[val], pred, qids[val]).mean())
+
+    head.to(device)
+    zero_shot = validate()
+    best, history, best_weights = -np.inf, [], None
+    for stats in fit_epochs(vectors, head, qids, y, device, fit, EPOCHS):
+        score = validate()
+        history.append(dict(**stats, validation=score))
+        print(
+            f"Epoch {stats['epoch']:2d}/{EPOCHS}: validation nDCG@10 {score:.6f}",
+            flush=True,
+        )
         if score > best:
             best, best_weights = (
                 score,

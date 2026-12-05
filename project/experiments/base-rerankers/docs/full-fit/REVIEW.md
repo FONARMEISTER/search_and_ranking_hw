@@ -1,0 +1,7 @@
+# Final-fit checks
+
+The independent, read-only reviewers fullfit_data and fullfit_model compared the training and export changes with the specification and explanation. They verified fresh upstream initialization of the trainable tail, complete query groups, absence of competition objects from training, fixed duration and separation from validation-based checkpoint selection. The data reviewer recommended limiting the dependency on the earlier selection report to training. The exporter now uses the full-fit manifest directly. Both reviewers checked the change.
+
+A deterministic toy dataset compared the old and refactored validation trainer. The loss, validation history, selected checkpoint tensors and zero-shot result matched. The actual final fit covered 14,543 queries and 460,030 pairs in each of ten epochs. The final weight digest matches the export receipt. All 63,546 unique ObjectIds matched both official files in order; every score was finite. Re-exporting from the saved final weights reproduced SHA-256 24bab1e2485f89f52ec8facaa8e149c36387a754f803aa2e099f87ea385b36d4.
+
+The separate fresh-context reader fullfit_reader checked the project README, reproduction instructions, related split experiment documentation, training receipts and final files. They requested a direct link to the final exporter and clearer attribution of the 80/20 split. The README now links directly to the full-fit commands and identifies the earlier split as model/epoch selection. The reader confirmed both changes.

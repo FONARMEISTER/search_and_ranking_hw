@@ -23,7 +23,7 @@ sys.path[:0] = [str(PROJECT / "comparison"), str(PROJECT / "neural"), str(PROJEC
 from comparison.solution import measures
 from comparison.benchmark import timed
 from experiment import SEED, checked_weight, digest_ids, save_weights, split_ids
-from neural.solution import groups, scores, train, write_csv
+from neural.solution import fit_epochs, groups, scores, train, write_csv
 from prepare import (
     CACHE_SCHEMA,
     MAX_LENGTH,
@@ -237,7 +237,9 @@ def main():
         "--model", choices=["mmarco6", "ru-modern", *BASE_MODELS], required=True
     )
     parser.add_argument(
-        "--mode", choices=["train", "replay", "benchmark", "submit"], required=True
+        "--mode",
+        choices=["train", "replay", "benchmark", "submit", "fit-full", "submit-full"],
+        required=True,
     )
     parser.add_argument("--output", type=Path)
     parser.add_argument("--work", type=Path)
@@ -258,7 +260,9 @@ def main():
     queries, all_pairs, objects, qids, y = baseline.load(args.data)
     corpus = baseline.fingerprint(args.data, baseline.ENCODER)
     order = baseline.pair_order_key(all_pairs)
-    pairs = all_pairs[len(y) :] if args.mode == "submit" else all_pairs[: len(y)]
+    submit = args.mode in ("submit", "submit-full")
+    full_fit = args.mode in ("fit-full", "submit-full")
+    pairs = all_pairs[len(y) :] if submit else all_pairs[: len(y)]
     training, validation = split_ids(qids)
     fit = np.isin(qids, list(training))
     valid = ~fit
@@ -282,7 +286,7 @@ def main():
         json.dumps(dict(**identity, runtime=runtime), sort_keys=True).encode()
     ).hexdigest()
     directory = args.work / name / stamp
-    if args.mode == "submit":
+    if submit:
         directory = directory / "competition-test"
     directory.mkdir(parents=True, exist_ok=True)
     ids_path = directory / "tokens.npy"
@@ -302,8 +306,63 @@ def main():
         network, tail, boundary, ids, directory, args.device, args.batch_size
     )
     output = args.output / name
+    if full_fit:
+        output = output / "full-fit"
     output.mkdir(parents=True, exist_ok=True)
+    if args.mode == "fit-full":
+        selection_path = experiment / "results" / name / "metrics.json"
+        source_bytes = selection_path.read_bytes()
+        selection = json.loads(source_bytes)
+        if any(selection[k] != v for k, v in identity.items()):
+            raise ValueError("Epoch-selection run belongs to different data/model")
+        epochs = selection["best_epoch"]
+        if (
+            epochs < 1
+            or epochs
+            != max(selection["epochs"], key=lambda e: e["validation"])["epoch"]
+        ):
+            raise ValueError("Invalid selected epoch")
+    if full_fit:
+        # The frozen feature cache is shared, but fit metadata describes the actual training set.
+        identity = dict(
+            model=source["model"],
+            revision=source["revision"],
+            corpus=corpus,
+            pair_order=order,
+            schema=CACHE_SCHEMA,
+            fit_scope="all-labelled",
+            train_query_sha256=digest_ids(training | validation),
+        )
     report_file = output / "metrics.json"
+    if args.mode == "fit-full":
+        history = list(
+            fit_epochs(
+                vectors, head, qids, y, args.device, np.ones(len(y), dtype=bool), epochs
+            )
+        )
+        if not all(np.isfinite(e["loss"]) for e in history):
+            raise ValueError("Nonfinite full-fit training loss")
+        weights = {k: v.detach().cpu() for k, v in head.state_dict().items()}
+        digest = save_weights(
+            output, ".safetensors", lambda path: save_file(weights, path)
+        )
+        baseline.write_json(
+            report_file,
+            dict(
+                **identity,
+                runtime=runtime,
+                seed=SEED,
+                weights_sha256=digest,
+                total_parameters=sum(p.numel() for p in network.parameters()),
+                trainable_parameters=sum(p.numel() for p in head.parameters()),
+                fixed_epochs=epochs,
+                epoch_selection_report_sha256=hashlib.sha256(source_bytes).hexdigest(),
+                train_queries=len(training | validation),
+                train_pairs=len(y),
+                epochs=history,
+            ),
+        )
+        return
     if args.mode == "train":
         zero, history, weights = train(
             vectors, head, qids, y, args.device, partitions=(fit, valid)
@@ -330,7 +389,7 @@ def main():
         head.load_state_dict(
             load_file(checked_weight(output, report["weights_sha256"], ".safetensors"))
         )
-    if args.mode == "submit":
+    if submit:
         pred = scores(head, vectors, np.arange(len(objects)), args.device)
         digest = write_csv(output / "submission.csv", objects, pred)
         baseline.write_json(

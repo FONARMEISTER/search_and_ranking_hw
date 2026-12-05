@@ -1,0 +1,88 @@
+{
+  "model": "Alibaba-NLP/gte-multilingual-reranker-base",
+  "revision": "9ba3cad4568fc0c9299265c963d1eb11df23840d",
+  "corpus": "6d63cd049d51b75d670028f0fc636aa0604006404f75e5559e103da8acfa39b4",
+  "pair_order": "b310b904b523b78e617b66a4a453e35d2366b5a147561c801d0d8e9dbaa9df71",
+  "schema": "mmarco-passage-prefix4-window48-stride24-96tok-post-attention-cls-v1",
+  "fit_scope": "all-labelled",
+  "train_query_sha256": "b73547f740fadfc90398b4fb343bb41f42e4c540d0ec61fdc13ce6ffa2180d50",
+  "fixed_epochs": 10,
+  "epoch_selection_report_sha256": "b1303389b6929893751758adc771c904a191fe576fe868a0704d06b7427ea084",
+  "runtime": {
+    "device": "mps",
+    "hardware": "Apple M4 Pro",
+    "system": "macOS-15.7.9-arm64-arm-64bit",
+    "torch": "2.6.0",
+    "transformers": "5.23.0",
+    "cuda": null,
+    "batch_size": 128
+  },
+  "seed": 2026,
+  "weights_sha256": "f204dbb68e648a0370b0b9c8f7481834d0babd4d91fc389a755c4705df0f81d2",
+  "total_parameters": 305959681,
+  "trainable_parameters": 7671553,
+  "train_queries": 14543,
+  "train_pairs": 460030,
+  "epochs": [
+    {
+      "epoch": 1,
+      "pairs": 460030,
+      "queries": 14543,
+      "loss": 3.4063819140013463
+    },
+    {
+      "epoch": 2,
+      "pairs": 460030,
+      "queries": 14543,
+      "loss": 3.3994721033661186
+    },
+    {
+      "epoch": 3,
+      "pairs": 460030,
+      "queries": 14543,
+      "loss": 3.398452294870411
+    },
+    {
+      "epoch": 4,
+      "pairs": 460030,
+      "queries": 14543,
+      "loss": 3.397626368714061
+    },
+    {
+      "epoch": 5,
+      "pairs": 460030,
+      "queries": 14543,
+      "loss": 3.3971068801885127
+    },
+    {
+      "epoch": 6,
+      "pairs": 460030,
+      "queries": 14543,
+      "loss": 3.396685275432784
+    },
+    {
+      "epoch": 7,
+      "pairs": 460030,
+      "queries": 14543,
+      "loss": 3.3963827895370597
+    },
+    {
+      "epoch": 8,
+      "pairs": 460030,
+      "queries": 14543,
+      "loss": 3.3961221837017073
+    },
+    {
+      "epoch": 9,
+      "pairs": 460030,
+      "queries": 14543,
+      "loss": 3.395891706561367
+    },
+    {
+      "epoch": 10,
+      "pairs": 460030,
+      "queries": 14543,
+      "loss": 3.3956958376409623
+    }
+  ]
+}

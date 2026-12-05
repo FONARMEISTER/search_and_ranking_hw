@@ -1,0 +1,3 @@
+# GTE full-data competition fit
+
+Start from the pinned Alibaba GTE upstream checkpoint. Use the same frozen encoder and FP32 trainable tail, optimizer, listwise objective and query sampling as the validated experiment. Fit on every competition-labelled query and candidate. Fix the number of epochs to the winning epoch in the existing validation experiment before fitting. Save the final weights and a training receipt separately from the split experiment. Score only the official test objects using those weights, retain the previous submission, and produce a downloadable submission.csv. Check per-epoch coverage, weight identity, exact official object ordering, finite scores and replay equality. There is no independent validation set in this fit.
