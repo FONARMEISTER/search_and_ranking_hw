@@ -31,3 +31,9 @@ The fresh-context reviewer `neural_reader` read the README, report, English code
 - Slide 6 names both comparison pairs and displays the gains from neural fine-tuning and from the final blend versus the prior CatBoost. Slide 7 includes measured runtime by stage.
 
 The updated PowerPoint passed package, layout and re-import checks. The implementer inspected the rendered changes. The same reader rechecked the local corrections in the README, report, figure, final slides and notes and reported all three questions resolved.
+
+## Revision adding the CatBoost baseline
+
+The seven-slide deck now introduces the ranking task and the measured CatBoost baseline before presenting MiniLM. Slide 3 reports all four baseline variants on the common holdout. Slide 7 compares the original and fine-tuned MiniLM, CatBoost, and the final blend. Both results tables were checked against the saved measurements and the rendered slides were inspected. The PPTX is 3,732,998 bytes, compared with 3,733,517 bytes previously.
+
+The fresh reader `baseline_deck_reader` checked the deck, notes, rendered pages, illustrations, both experiment reports, their READMEs and technical explanations, course brief, implementation and metrics. The reviewer asked for more precise descriptions of the second page in the example and the exact boundary of the frozen network. The notes on slides 2 and 5 were corrected and the reader confirmed both questions were resolved.
